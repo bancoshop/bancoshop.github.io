@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Banco Shop Hockey Liquidación</title>
-<link rel="icon" href="img/escudo.jpg">
+<link rel="icon" href="./escudo.jpg">
 <meta name="claude:search" content="Tienda online de liquidación total de indumentaria de hockey de un club por cambio de sponsor, con 35% de descuento. Se eligen productos y talles, se arman en un carrito y el pedido se envía por WhatsApp para pagar por transferencia y retirar en el club. Estilo de tienda deportiva en celeste, blanco y azul marino.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700;125,800;125,900&family=Montserrat:wght@400;500;600;700&family=Courier+Prime:wght@700&family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;700&display=swap" rel="stylesheet">
@@ -59,7 +59,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 @media(max-width:760px){.nin{grid-template-columns:1fr}}
 </style>
 <div class="notice mono">Hockey 35% off: pedís por WhatsApp, pagás por transferencia y retirás en el club</div>
-<div class="top"><div><img src="img/escudo.jpg" alt="Escudo Rugby Banco"><span class="logo">BANCO <span>SHOP</span></span></div></div>
+<div class="top"><div><img src="./escudo.jpg" alt="Escudo Rugby Banco"><span class="logo">BANCO <span>SHOP</span></span></div></div>
 <header class="liq"><div class="lin">
 <div class="ring" aria-hidden="true"></div>
 <div class="seal"><span class="s1">POR</span><span class="s2">CAMBIO DE<br>SPONSOR</span><span class="s3">Se renueva la indumentaria 2027</span></div>
@@ -132,7 +132,7 @@ footer h3{color:#fff;font-size:17px;margin-bottom:6px;text-transform:uppercase}
 footer a{color:#fff}
 </style>
 <footer><div class="fw">
-<div><img src="img/escudo.jpg" alt="Escudo Rugby Banco" style="width:64px;height:64px;border-radius:50%;object-fit:cover"><h3 style="margin-top:8px">Banco Shop</h3>Club Atlético Banco de la Nación Argentina</div>
+<div><img src="./escudo.jpg" alt="Escudo Rugby Banco" style="width:64px;height:64px;border-radius:50%;object-fit:cover"><h3 style="margin-top:8px">Banco Shop</h3>Club Atlético Banco de la Nación Argentina</div>
 <div><h3>Dónde retirar</h3>Club Banco Nación, Fray Luis Beltrán 2760, Grand Bourg.<br>Shop: martes y jueves 18 a 21 hs, sábados 10 a 17 hs.<br>Administración: todos los días 9 a 21 hs.</div>
 <div><h3>Cómo se paga</h3>Solo transferencia. Separamos tu pedido cuando se acredita el pago. Retirás con tu nombre y DNI.</div>
 <div><h3>Contacto</h3>WhatsApp <a href="https://wa.me/5491154174107" target="_blank" rel="noopener">11 5417-4107</a><br>bnrugbyhockeyshop@gmail.com<br>Instagram <a href="https://www.instagram.com/rugbybanco/">@rugbybanco</a></div>
@@ -213,7 +213,7 @@ tote:()=>`<path d="M42 36 Q42 12 60 12 Q78 12 78 36" stroke="${C.nav}" stroke-wi
 termo:p=>`<rect x="46" y="4" width="28" height="12" rx="3" fill="#9aa5b1"/><rect x="40" y="16" width="40" height="94" rx="10" fill="${p.n.includes("blanco")?C.w:C.nav}" stroke="${C.nav}" stroke-width="3"/><rect x="40" y="40" width="40" height="8" fill="${C.cel}"/>`
 };
 const PHOTO={"Camiseta titular nena":"titular","Camiseta titular adulto":"titular","Camiseta suplente":"suplente","Camiseta arquera":"arquera","Pollera de juego nena":"pollera","Pollera de juego adulto":"pollera","Medias titulares celestes":"medias-titulares","Medias suplentes blancas":"medias-suplentes","Musculosa de entrenamiento":"musculosa","Campera deportiva":"campera","Camperón":"camperon","Palero chico":"palero-chico","Palero grande":"palero-grande"};
-const svg=p=>PHOTO[p.n]?`<img src="img/${PHOTO[p.n]}.jpg" alt="${esc(p.n)}" loading="lazy">`:`<svg viewBox="0 0 120 120" aria-hidden="true">${(ICON[p.i]||ICON.camiseta)(p)}</svg>`;
+const svg=p=>PHOTO[p.n]?`<img src="./${PHOTO[p.n]}.jpg" alt="${esc(p.n)}" loading="lazy">`:`<svg viewBox="0 0 120 120" aria-hidden="true">${(ICON[p.i]||ICON.camiseta)(p)}</svg>`;
 
 let store=null;try{store=window.localStorage}catch(e){}
 let cart=[];try{cart=JSON.parse(store?.getItem("bshop-cart")||"[]")}catch(e){cart=[]}
