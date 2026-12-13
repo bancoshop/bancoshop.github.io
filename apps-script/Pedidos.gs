@@ -17,7 +17,10 @@
  * Propiedades del script (Configuración del proyecto > Propiedades del script):
  *   PIN_PEDIDOS          obligatorio. PIN del panel del shop.
  *   DATOS_TRANSFERENCIA  texto con alias / CBU / titular que ve el cliente.
- *   MAIL_SHOP            opcional. Mail que recibe aviso de cada pedido nuevo.
+ *   MAIL_SHOP            opcional. Mail que recibe aviso de cada pedido nuevo. También es el
+ *                        "responder a" del mail al cliente.
+ *   MAILS_CLIENTE        'SI' para mandarle al cliente el mail de confirmación. Sale desde la cuenta
+ *                        que hizo la implementación: activarlo cuando esa sea la cuenta del shop.
  */
 
 const SHEET_PEDIDOS = 'Pedidos';
@@ -147,7 +150,7 @@ function limpiarCacheCatalogo_() {
 // ============================================================
 
 /**
- * d = { nombre, telefono, email?, retiro: 'Shop'|'Administración', pago: 'Transferencia'|'Efectivo',
+ * d = { nombre, telefono, email, retiro: 'Shop'|'Administración', pago: 'Transferencia'|'Efectivo',
  *       items: [{ cod, cantidad }], clientId, web (trampa para bots: tiene que venir vacío) }
  */
 function crearPedido_(d) {
@@ -160,7 +163,7 @@ function crearPedido_(d) {
   const pago = d.pago;
   if (nombre.length < 3) return { ok: false, error: 'Completá tu nombre y apellido.' };
   if (telefono.replace(/\D/g, '').length < 8) return { ok: false, error: 'Completá un teléfono válido.' };
-  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: 'El mail no es válido.' };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: 'Completá un mail válido para recibir la confirmación.' };
   if (!retiro) return { ok: false, error: 'Elegí dónde retirás.' };
   if (!PAGOS_WEB[pago]) return { ok: false, error: 'Elegí cómo pagás.' };
 
@@ -234,6 +237,7 @@ function crearPedido_(d) {
           ? (PropertiesService.getScriptProperties().getProperty('DATOS_TRANSFERENCIA') || '') : '',
       };
       avisarShop_(res, nombre, telefono, detalle);
+      confirmarCliente_(res, nombre, email, detalle);
     }
   } finally {
     lock.releaseLock();
@@ -243,6 +247,32 @@ function crearPedido_(d) {
     if (clientKey) cache.put(clientKey, JSON.stringify(res), 600);
   }
   return res;
+}
+
+function confirmarCliente_(res, nombre, email, detalle) {
+  const props = PropertiesService.getScriptProperties();
+  if (String(props.getProperty('MAILS_CLIENTE') || '').toUpperCase() !== 'SI') return;
+  const shop = props.getProperty('MAIL_SHOP') || '';
+  const total = '$' + res.total.toLocaleString('es-AR');
+  const lugar = res.retiro === 'Administración'
+    ? 'en la Administración del club (todos los días de 9 a 21 hs)'
+    : 'en el shop del club (martes y jueves de 18 a 21 hs, sábados de 10 a 17 hs)';
+  let pago;
+  if (res.pago === 'Transferencia') {
+    pago = res.datosTransferencia
+      ? 'Transferí ' + total + ' a:\n' + res.datosTransferencia + '\n\nMandanos el comprobante por WhatsApp al 11 5417-4107 con tu número de pedido. Lo preparamos cuando se acredita.'
+      : 'Te escribimos por WhatsApp con los datos para transferir ' + total + '.';
+  } else {
+    pago = 'Pagás ' + total + ' en efectivo al retirar. Te lo reservamos hasta el ' + res.vence + '.';
+  }
+  const cuerpo = 'Hola ' + nombre.split(' ')[0] + ',\n\nRecibimos tu pedido ' + res.pedidoId + '.\n\n' + detalle +
+    '\n\nTotal: ' + total + '\n\n' + pago + '\n\nRetirás ' + lugar + ' con tu DNI. Te avisamos por WhatsApp cuando esté listo.' +
+    '\n\nBanco Shop\nClub Atlético Banco de la Nación Argentina';
+  try {
+    const op = { name: 'Banco Shop' };
+    if (shop) op.replyTo = shop;
+    MailApp.sendEmail(email, 'Tu pedido ' + res.pedidoId + ' en Banco Shop', cuerpo, op);
+  } catch (e) { /* el pedido queda grabado aunque falle el mail */ }
 }
 
 function avisarShop_(res, nombre, telefono, detalle) {

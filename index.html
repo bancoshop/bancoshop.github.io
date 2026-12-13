@@ -183,7 +183,7 @@ footer a{color:#fff}
 <div class="tot"><span id="totLbl">Total efectivo</span><b class="price" id="total">$0</b></div>
 <label>Nombre y apellido<input id="nm" autocomplete="name" placeholder="Ej: Juan Pérez"></label>
 <label>Celular (para avisarte)<input id="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="Ej: 11 2345-6789"></label>
-<label>Mail (opcional)<input id="em" type="email" autocomplete="email"></label>
+<label>Mail (te llega la confirmación)<input id="em" type="email" autocomplete="email" placeholder="tu@mail.com"></label>
 <label>Dónde retirás<select id="ret"><option value="Shop">Shop del club (mar y jue 18 a 21, sáb 10 a 17)</option><option value="Administración">Administración (todos los días 9 a 21)</option></select></label>
 <input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
 <button class="buy" id="buy" disabled>Confirmar pedido</button>
@@ -244,7 +244,7 @@ const svg=p=>PHOTO[p.n]?`<img src="./${PHOTO[p.n]}.jpg" alt="${esc(p.n)}" loadin
 
 let store=null;try{store=window.localStorage}catch(e){}
 let cart=[];try{cart=JSON.parse(store?.getItem("bshop-cart")||"[]")}catch(e){cart=[]}
-const save=()=>{try{store?.setItem("bshop-cart",JSON.stringify(cart));store?.setItem("bshop-nm",$("#nm").value);store?.setItem("bshop-tel",$("#tel").value)}catch(e){}};
+const save=()=>{try{store?.setItem("bshop-cart",JSON.stringify(cart));store?.setItem("bshop-nm",$("#nm").value);store?.setItem("bshop-tel",$("#tel").value);store?.setItem("bshop-em",$("#em").value)}catch(e){}};
 const nuevoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);let CLIENT_ID=nuevoId();
 const bySku={};DATA.forEach((p,i)=>{p.v.forEach(v=>{if(!v.tj)v.tj=p.tj});p.id=i;p._sel=p.v.length===1?p.v[0].t:null;p._q=1;p.v.forEach(v=>bySku[v.s]={p,v})});
 cart=cart.filter(c=>bySku[c.s]).map(c=>({s:c.s,q:Math.min(c.q,bySku[c.s].v.q)}));
@@ -286,12 +286,12 @@ function renderCart(){
   const n=cart.reduce((a,c)=>a+c.q,0), tot=cart.reduce((a,c)=>a+c.q*unit(bySku[c.s].v),0);
   $("#count").textContent=n;$("#total").textContent=fmt(tot);$("#totLbl").textContent=pg()==="Transferencia"?"Total transferencia":"Total efectivo";
   $("#items").innerHTML=cart.length?cart.map(c=>{const {p,v}=bySku[c.s];return `<div class="it" data-s="${esc(c.s)}"><span class="n">${esc(p.n)}</span><span class="price">${fmt(unit(v)*c.q)}</span><span class="d">${p.v.length>1?esc(v.t)+" · ":""}${fmt(unit(v))} c/u</span><span></span><div class="ctl"><div class="qty"><button data-c="-" aria-label="Menos">−</button><span>${c.q}</span><button data-c="+" aria-label="Más">+</button></div><button class="rm" data-c="x">Quitar</button></div></div>`}).join(""):`<p class="empty">Todavía no agregaste nada.</p>`;
-  const nm=$("#nm").value.trim(), tel=$("#tel").value.replace(/\D/g,""), ok=cart.length&&nm.length>2&&tel.length>=8;
+  const nm=$("#nm").value.trim(), tel=$("#tel").value.replace(/\D/g,""), em=$("#em").value.trim(), ok=cart.length&&nm.length>2&&tel.length>=8&&(!CHECKOUT_ON||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em));
   const lines=cart.map(c=>{const {p,v}=bySku[c.s];return `• ${c.q} x ${p.n}${p.v.length>1?` (${v.t})`:""}: ${fmt(unit(v)*c.q)}`});
   const msg=`Hola! Quiero hacer este pedido en Banco Shop:\n\n${lines.join("\n")}\n\nTotal: ${fmt(tot)} (${pg().toLowerCase()})\nNombre: ${nm}\nRetiro: ${$("#ret").value}`;
   const a=$("#wa");a.href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;a.setAttribute("aria-disabled",ok?"false":"true");
   $("#buy").disabled=!ok||sending;
-  if(!sending)$("#hint").textContent=!cart.length?"Agregá productos para armar el pedido.":!ok?"Completá tu nombre y celular para confirmar.":pg()==="Efectivo"?"Te reservamos el pedido 3 días y lo pagás al retirar.":"Al confirmar te mostramos los datos para transferir.";
+  if(!sending)$("#hint").textContent=!cart.length?"Agregá productos para armar el pedido.":!ok?(CHECKOUT_ON?"Completá nombre, celular y mail para confirmar.":"Completá tu nombre y celular para enviar el pedido."):pg()==="Efectivo"?"Te reservamos el pedido 3 días y lo pagás al retirar.":"Al confirmar te mostramos los datos para transferir.";
   save();
 }
 function hint(t,err){const h=$("#hint");h.textContent=t;h.classList.toggle("err",!!err)}
@@ -317,7 +317,7 @@ async function comprar(){
    <div>Total ${r.pago==="Transferencia"?"a transferir":"a pagar en efectivo al retirar"}: <b class="price">${fmt(r.total)}</b></div>
    ${r.pago==="Transferencia"?(r.datosTransferencia?`<div>Transferí a:</div><div class="box">${esc(r.datosTransferencia)}</div><div>Mandanos el comprobante por WhatsApp con tu número de pedido. Lo preparamos cuando se acredita.</div>`:`<div>Te escribimos por WhatsApp con los datos para transferir.</div>`)
      :`<div>Te lo reservamos hasta el ${esc(r.vence)}.</div>`}
-   <div>Retirás en ${lugar} con tu DNI. Te avisamos por WhatsApp cuando esté listo.</div>
+   <div>Retirás en ${lugar} con tu DNI. Te avisamos por WhatsApp cuando esté listo.</div><div class="hint">Te mandamos la confirmación por mail. Si no la ves, revisá spam.</div>
    <a class="wa" href="https://wa.me/${WHATSAPP}?text=${waTxt}" target="_blank" rel="noopener">${r.pago==="Transferencia"?"Enviar comprobante por WhatsApp":"Escribinos por WhatsApp"}</a>`;
   $("#form").hidden=true;$("#done").hidden=false;$("#items").hidden=true;
   cart=[];CLIENT_ID=nuevoId();save();renderCart();cargarStock();
@@ -340,10 +340,10 @@ $("#items").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if
 const open=v=>{$("#cartWrap").classList.toggle("open",v);if(v&&!$("#done").hidden&&cart.length){$("#done").hidden=true;$("#form").hidden=false;$("#items").hidden=false}};
 $("#openCart").addEventListener("click",()=>open(true));$("#close").addEventListener("click",()=>open(false));$("#scrim").addEventListener("click",()=>open(false));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")open(false)});
-$("#nm").addEventListener("input",renderCart);$("#tel").addEventListener("input",renderCart);$("#ret").addEventListener("change",renderCart);
+$("#nm").addEventListener("input",renderCart);$("#tel").addEventListener("input",renderCart);$("#em").addEventListener("input",renderCart);$("#ret").addEventListener("change",renderCart);
 document.querySelectorAll('input[name="pg"]').forEach(x=>x.addEventListener("change",renderCart));
 $("#buy").addEventListener("click",comprar);
-try{$("#nm").value=store?.getItem("bshop-nm")||"";$("#tel").value=store?.getItem("bshop-tel")||""}catch(e){}
+try{$("#nm").value=store?.getItem("bshop-nm")||"";$("#tel").value=store?.getItem("bshop-tel")||"";$("#em").value=store?.getItem("bshop-em")||""}catch(e){}
 render();renderCart();
 function applyLive(r){
   if(!r||!r.ok||!Array.isArray(r.productos))return;
