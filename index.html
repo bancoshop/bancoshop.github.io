@@ -140,12 +140,12 @@ footer a{color:#fff}
 
 <style>
 .scrim{position:fixed;inset:0;background:rgba(5,15,30,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--card);z-index:21;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--card);z-index:21;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
 .open .scrim{opacity:1;pointer-events:auto}.open .drawer{transform:none}
-.dh{display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid var(--line)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1}
 .dh h2{font-size:22px;text-transform:uppercase}
 .x{width:44px;height:44px;border:0;background:transparent;font-size:26px}
-.items{flex:1;overflow:auto;padding:6px 16px}
+.items{flex:none;padding:6px 16px}
 .it{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .it .n{font-weight:600}.it .d{color:var(--mut);font-size:14px}
 .it .ctl{display:flex;gap:8px;align-items:center;grid-column:1/-1}
