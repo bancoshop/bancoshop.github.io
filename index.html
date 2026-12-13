@@ -202,6 +202,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbw2poVUzik9fd2FE7DMS8qx
 const USE_SHEET_PRICES = true;
 // true: el pedido se confirma en la web (Apps Script). false: se pide por WhatsApp.
 const CHECKOUT_ON = true;
+const MAIL_SHOP = "bnrugbyhockeyshop@gmail.com";
 const DATA = [{"n":"Camiseta titular nena","sp":"hockey","i":"camiseta","c":"Camisetas","tj":21500,"v":[{"s":"C001","t":"8","q":4,"p":19500,"w":35000},{"s":"C002","t":"10","q":16,"p":19500,"w":35000},{"s":"C003","t":"12","q":5,"p":19500,"w":35000}]},{"n":"Camiseta titular adulto","sp":"hockey","i":"camiseta","c":"Camisetas","tj":23000,"v":[{"s":"C004","t":"XS","q":3,"p":21000,"w":38000},{"s":"C006","t":"M","q":11,"p":21000,"w":38000},{"s":"C007","t":"L","q":9,"p":21000,"w":38000}]},{"n":"Camiseta suplente","sp":"hockey","i":"camiseta2","c":"Camisetas","tj":23000,"v":[{"s":"C022","t":"L","q":7,"p":21000,"w":38000},{"s":"C024","t":"XXL","q":5,"p":21000,"w":38000}]},{"n":"Camiseta arquera","sp":"hockey","i":"camiseta3","c":"Camisetas","tj":25000,"v":[{"s":"C035","t":"XL","q":3,"p":23000,"w":40000}]},{"n":"Pollera de juego nena","sp":"hockey","i":"pollera","c":"Polleras","tj":24500,"v":[{"s":"C010","t":"8","q":2,"p":23000,"w":34000},{"s":"C011","t":"10","q":17,"p":23000,"w":34000},{"s":"C012","t":"12","q":6,"p":23000,"w":34000}]},{"n":"Pollera de juego adulto","sp":"hockey","i":"pollera","c":"Polleras","tj":26000,"v":[{"s":"C014","t":"S","q":2,"p":24000,"w":37000},{"s":"C015","t":"M","q":5,"p":24000,"w":37000},{"s":"C016","t":"L","q":3,"p":24000,"w":37000},{"s":"C017","t":"XL","q":3,"p":24000,"w":37000}]},{"n":"Medias titulares celestes","sp":"hockey","i":"media","c":"Medias","tj":9500,"v":[{"s":"C025","t":"T2","q":12,"p":8500,"w":13000}]},{"n":"Medias suplentes blancas","sp":"hockey","i":"media","c":"Medias","tj":9500,"v":[{"s":"C029","t":"T3","q":21,"p":8500,"w":13000}]},{"n":"Musculosa de entrenamiento","sp":"hockey","i":"musculosa","c":"Entrenamiento","tj":21000,"v":[{"s":"C058","t":"XS","q":1,"p":19000,"w":32000},{"s":"C060","t":"M","q":4,"p":19000,"w":32000},{"s":"C061","t":"L","q":12,"p":19000,"w":32000},{"s":"C062","t":"XL","q":4,"p":19000,"w":32000}]},{"n":"Camperón","sp":"hockey","i":"camperon","c":"Abrigo","tj":100000,"v":[{"s":"C055","t":"XL","q":1,"p":90000,"w":140000},{"s":"C056","t":"XXL","q":1,"p":90000,"w":140000}]},{"n":"Palero chico","sp":"hockey","i":"palero","c":"Paleros","tj":62000,"v":[{"s":"C037","t":"Único","q":2,"p":55800,"w":90000}]},{"n":"Palero grande","sp":"hockey","i":"palero","c":"Paleros","tj":100000,"v":[{"s":"C038","t":"Único","q":1,"p":90000,"w":160000}]}];
 const $=s=>document.querySelector(s);
 const fmt=n=>"$"+n.toLocaleString("es-AR");
@@ -312,13 +313,16 @@ async function comprar(){
     else{renderCart();hint(r.error||"No pudimos enviar el pedido.",true)}
     return}
   const lugar=r.retiro==="Administración"?"Administración del club (todos los días 9 a 21)":"el shop del club (mar y jue 18 a 21, sáb 10 a 17)";
-  const waTxt=encodeURIComponent(`Hola! Hice el pedido ${r.pedidoId} en la web.`+(r.pago==="Transferencia"?" Te mando el comprobante de la transferencia.":""));
+  const waTxt=encodeURIComponent(`Hola! Hice el pedido ${r.pedidoId} en la web.`);
+  const mailComp=`mailto:${MAIL_SHOP}?subject=${encodeURIComponent("Comprobante pedido "+r.pedidoId)}&body=${encodeURIComponent("Adjunto el comprobante de la transferencia del pedido "+r.pedidoId+".")}`;
+  const esTr=r.pago==="Transferencia";
   $("#done").innerHTML=`<h3>¡Pedido confirmado!</h3><div>Número de pedido</div><div class="big">${esc(r.pedidoId)}</div>
-   <div>Total ${r.pago==="Transferencia"?"a transferir":"a pagar en efectivo al retirar"}: <b class="price">${fmt(r.total)}</b></div>
-   ${r.pago==="Transferencia"?(r.datosTransferencia?`<div>Transferí a:</div><div class="box">${esc(r.datosTransferencia)}</div><div>Mandanos el comprobante por WhatsApp con tu número de pedido. Lo preparamos cuando se acredita.</div>`:`<div>Te escribimos por WhatsApp con los datos para transferir.</div>`)
+   <div>Total ${esTr?"a transferir":"a pagar en efectivo al retirar"}: <b class="price">${fmt(r.total)}</b></div>
+   ${esTr?(r.datosTransferencia?`<div>Transferí a:</div><div class="box">${esc(r.datosTransferencia)}</div>`:`<div>Te escribimos por WhatsApp con los datos para transferir.</div>`)
+     +`<div>Cuando transfieras, <b>respondé el mail de confirmación con el comprobante adjunto</b>. Preparamos el pedido cuando verificamos que se acreditó.</div>`
      :`<div>Te lo reservamos hasta el ${esc(r.vence)}.</div>`}
    <div>Retirás en ${lugar} con tu DNI. Te avisamos por WhatsApp cuando esté listo.</div><div class="hint">Te mandamos la confirmación por mail. Si no la ves, revisá spam.</div>
-   <a class="wa" href="https://wa.me/${WHATSAPP}?text=${waTxt}" target="_blank" rel="noopener">${r.pago==="Transferencia"?"Enviar comprobante por WhatsApp":"Escribinos por WhatsApp"}</a>`;
+   ${esTr?`<a class="wa" href="${mailComp}">Enviar comprobante por mail</a>`:`<a class="wa" href="https://wa.me/${WHATSAPP}?text=${waTxt}" target="_blank" rel="noopener">Escribinos por WhatsApp</a>`}`;
   $("#form").hidden=true;$("#done").hidden=false;$("#items").hidden=true;
   cart=[];CLIENT_ID=nuevoId();save();renderCart();cargarStock();
 }

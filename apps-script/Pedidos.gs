@@ -260,8 +260,8 @@ function confirmarCliente_(res, nombre, email, detalle) {
   let pago;
   if (res.pago === 'Transferencia') {
     pago = res.datosTransferencia
-      ? 'Transferí ' + total + ' a:\n' + res.datosTransferencia + '\n\nMandanos el comprobante por WhatsApp al 11 5417-4107 con tu número de pedido. Lo preparamos cuando se acredita.'
-      : 'Te escribimos por WhatsApp con los datos para transferir ' + total + '.';
+      ? 'Transferí ' + total + ' a:\n' + res.datosTransferencia + '\n\nCuando transfieras, respondé este mail con el comprobante adjunto. Preparamos el pedido cuando verificamos que la transferencia se acreditó.'
+      : 'Te escribimos por WhatsApp con los datos para transferir ' + total + '. Cuando transfieras, respondé este mail con el comprobante adjunto. Preparamos el pedido cuando verificamos que la transferencia se acreditó.';
   } else {
     pago = 'Pagás ' + total + ' en efectivo al retirar. Te lo reservamos hasta el ' + res.vence + '.';
   }
@@ -282,7 +282,10 @@ function avisarShop_(res, nombre, telefono, detalle) {
     MailApp.sendEmail(to, 'Pedido web ' + res.pedidoId + ' · ' + res.pago + ' · $' + res.total.toLocaleString('es-AR'),
       'Pedido ' + res.pedidoId + '\nEstado: ' + res.estado + '\nCliente: ' + nombre + ' · ' + telefono +
       '\nRetira en: ' + res.retiro + '\nVence: ' + res.vence + '\n\n' + detalle +
-      '\n\nTotal: $' + res.total.toLocaleString('es-AR'), { name: 'Banco Shop web' });
+      '\n\nTotal: $' + res.total.toLocaleString('es-AR') +
+      (res.pago === 'Transferencia'
+        ? '\n\nEl cliente va a responder el mail de confirmación con el comprobante. Antes de tocar "Confirmar transferencia" en el panel, verificá que la plata esté acreditada en la cuenta: el comprobante solo no alcanza.'
+        : ''), { name: 'Banco Shop web' });
   } catch (e) { /* el pedido queda grabado aunque falle el mail */ }
 }
 
