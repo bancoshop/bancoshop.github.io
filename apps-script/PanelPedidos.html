@@ -52,7 +52,11 @@ pre{white-space:pre-wrap;font:14px/1.45 inherit;margin:0 0 8px;background:#f7f9f
 const $=s=>document.querySelector(s);
 const fmt=n=>"$"+Number(n||0).toLocaleString("es-AR");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let pin=sessionStorage.getItem("bs_pin")||"", usr=localStorage.getItem("bs_usr")||"", todos=false, ocupado=false;
+const mem={};
+const st={get(k){try{return window.localStorage.getItem(k)||mem[k]||""}catch(e){return mem[k]||""}},
+  set(k,v){mem[k]=v;try{window.localStorage.setItem(k,v)}catch(e){}},
+  del(k){delete mem[k];try{window.localStorage.removeItem(k)}catch(e){}}};
+let pin="", usr=st.get("bs_usr"), todos=false, ocupado=false;
 $("#usr").value=usr;
 const EST_CLASE={"Esperando transferencia":"e1","Reservado (paga al retirar)":"e1","Pagado":"e2","Listo para retirar":"e3"};
 function msg(t,tipo){const m=$("#msg");m.className="msg "+(t?tipo:"");m.textContent=t||""}
@@ -87,13 +91,13 @@ function pintar(lista){
 function cargar(keep){
   if(!keep)msg("Cargando…","inf");
   google.script.run.withSuccessHandler(l=>{if(!keep)msg("");$("#login").hidden=true;$("#app").hidden=false;$("#quien").textContent="Operando como "+usr;pintar(l)})
-    .withFailureHandler(e=>{msg(e.message,"err");if(/PIN/.test(e.message)){sessionStorage.removeItem("bs_pin");$("#login").hidden=false;$("#app").hidden=true}})
+    .withFailureHandler(e=>{msg(e.message,"err");if(/PIN/.test(e.message)){pin="";$("#login").hidden=false;$("#app").hidden=true}})
     .panelPedidos(pin,todos);
 }
 $("#entrar").addEventListener("click",()=>{
   usr=$("#usr").value.trim();pin=$("#pin").value.trim();
   if(!usr||!pin){alert("Completá tu nombre y el PIN.");return}
-  localStorage.setItem("bs_usr",usr);sessionStorage.setItem("bs_pin",pin);cargar();
+  st.set("bs_usr",usr);cargar();
 });
 document.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("click",()=>{todos=b.dataset.t==="1";document.querySelectorAll("[data-t]").forEach(x=>x.setAttribute("aria-pressed",x===b));cargar()}));
 $("#recargar").addEventListener("click",()=>cargar());
