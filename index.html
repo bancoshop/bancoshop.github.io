@@ -58,7 +58,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .steps b.n{flex:none;width:32px;height:32px;border-radius:6px;background:var(--sky);color:#fff;display:grid;place-items:center}
 @media(max-width:760px){.nin{grid-template-columns:1fr}}
 </style>
-<div class="notice mono">Hockey 35% off: pedís por WhatsApp, pagás por transferencia y retirás en el club</div>
+<div class="notice mono">Hockey en liquidación: comprás acá, pagás por transferencia o en efectivo y retirás en el club</div>
 <div class="top"><div><img src="./escudo.jpg" alt="Escudo Rugby Banco"><span class="logo">BANCO <span>SHOP</span></span></div></div>
 <header class="liq"><div class="lin">
 <div class="ring" aria-hidden="true"></div>
@@ -72,8 +72,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 <div><p><strong style="color:#fff">Cómo comprar.</strong> Talles nena y adulto, sin envío: retirás en el club.</p>
 <ol class="steps">
 <li><b class="n">1</b><span><strong>Armá tu pedido</strong> eligiendo producto, talle y cantidad.</span></li>
-<li><b class="n">2</b><span><strong>Envialo por WhatsApp</strong> con tu nombre y dónde lo retirás.</span></li>
-<li><b class="n">3</b><span><strong>Te confirmamos stock</strong> y te pasamos los datos para transferir. Retirás con tu DNI.</span></li>
+<li><b class="n">2</b><span><strong>Confirmá el pedido</strong> con tus datos y elegí cómo pagás: transferencia o efectivo al retirar.</span></li>
+<li><b class="n">3</b><span><strong>Te avisamos por WhatsApp</strong> cuando está listo. Retirás con tu DNI.</span></li>
 </ol></div></div></section>
 
 <style>
@@ -121,7 +121,7 @@ main{max-width:1240px;margin:auto;padding:22px max(5vw,16px) 60px}
 .empty{padding:40px 0;text-align:center;color:var(--mut)}
 </style>
 <main>
-<div class="meta"><span id="shown"></span><span>Descuento sobre lista vigente. Precio por transferencia; con tarjeta solo en el shop. Stock sujeto a confirmación.</span></div>
+<div class="meta"><span id="shown"></span><span>Descuento sobre lista vigente. Precio grande: efectivo al retirar. Stock actualizado en vivo.</span></div>
 <div class="grid" id="grid"></div>
 </main>
 
@@ -134,7 +134,7 @@ footer a{color:#fff}
 <footer><div class="fw">
 <div><img src="./escudo.jpg" alt="Escudo Rugby Banco" style="width:64px;height:64px;border-radius:50%;object-fit:cover"><h3 style="margin-top:8px">Banco Shop</h3>Club Atlético Banco de la Nación Argentina</div>
 <div><h3>Dónde retirar</h3>Club Banco Nación, Fray Luis Beltrán 2760, Grand Bourg.<br>Shop: martes y jueves 18 a 21 hs, sábados 10 a 17 hs.<br>Administración: todos los días 9 a 21 hs.</div>
-<div><h3>Cómo se paga</h3>Solo transferencia. Separamos tu pedido cuando se acredita el pago. Retirás con tu nombre y DNI.</div>
+<div><h3>Cómo se paga</h3>Transferencia (precio de lista con tarjeta) o efectivo al retirar. El pedido queda reservado 3 días. Retirás con tu nombre y DNI.</div>
 <div><h3>Contacto</h3>WhatsApp <a href="https://wa.me/5491154174107" target="_blank" rel="noopener">11 5417-4107</a><br>bnrugbyhockeyshop@gmail.com<br>Instagram <a href="https://www.instagram.com/rugbybanco/">@rugbybanco</a></div>
 </div></footer>
 
@@ -158,6 +158,16 @@ footer a{color:#fff}
 .wa{display:flex;justify-content:center;align-items:center;gap:8px;min-height:50px;border-radius:4px;background:#1fa855;color:#fff;text-decoration:none;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.5px}
 .wa[aria-disabled=true]{opacity:.45;pointer-events:none}
 .hint{font-size:13px;color:var(--mut);margin:0}
+[hidden]{display:none!important}
+.df0{display:grid;gap:10px}
+.pago{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.pago legend{font-size:14px;font-weight:600;margin-bottom:4px}
+.op{display:flex!important;gap:8px;align-items:center;border:1px solid var(--line);border-radius:4px;padding:10px;min-height:44px;cursor:pointer}
+.op:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.buy{min-height:50px;border:0;border-radius:4px;background:var(--navy);color:#fff;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.5px}
+.buy:disabled{opacity:.45}
+.err{color:var(--hot);font-weight:600}
+#done{display:grid;gap:10px;font-size:15px}#done h3{font-size:20px}#done .big{font-size:28px;font-weight:700}
+#done .box{border:1px dashed var(--line);border-radius:6px;padding:12px;white-space:pre-wrap}
 </style>
 <div id="cartWrap">
 <div class="scrim" id="scrim"></div>
@@ -165,11 +175,22 @@ footer a{color:#fff}
 <div class="dh"><h2>Tu pedido</h2><button class="x" id="close" aria-label="Cerrar">×</button></div>
 <div class="items" id="items"></div>
 <div class="df">
-<div class="tot"><span>Total transferencia</span><b class="price" id="total">$0</b></div>
+<div id="form" class="df0">
+<fieldset class="pago"><legend>Cómo pagás</legend>
+<label class="op"><input type="radio" name="pg" value="Efectivo" checked><span>Efectivo al retirar</span></label>
+<label class="op"><input type="radio" name="pg" value="Transferencia"><span>Transferencia</span></label>
+</fieldset>
+<div class="tot"><span id="totLbl">Total efectivo</span><b class="price" id="total">$0</b></div>
 <label>Nombre y apellido<input id="nm" autocomplete="name" placeholder="Ej: Juan Pérez"></label>
-<label>Dónde retirás<select id="ret"><option>Shop del club (mar y jue 18 a 21, sáb 10 a 17)</option><option>Administración (todos los días 9 a 21)</option></select></label>
-<a class="wa" id="wa" href="#" target="_blank" rel="noopener" aria-disabled="true">Pedir por WhatsApp</a>
-<p class="hint" id="hint">Agregá productos y tu nombre para enviar el pedido.</p>
+<label>Celular (para avisarte)<input id="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="Ej: 11 2345-6789"></label>
+<label>Mail (opcional)<input id="em" type="email" autocomplete="email"></label>
+<label>Dónde retirás<select id="ret"><option value="Shop">Shop del club (mar y jue 18 a 21, sáb 10 a 17)</option><option value="Administración">Administración (todos los días 9 a 21)</option></select></label>
+<input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<button class="buy" id="buy" disabled>Confirmar pedido</button>
+<a class="wa" id="wa" href="#" target="_blank" rel="noopener" aria-disabled="true" hidden>Pedir por WhatsApp</a>
+<p class="hint" id="hint">Agregá productos para armar el pedido.</p>
+</div>
+<div id="done" hidden></div>
 </div></aside></div>
 
 <script>
@@ -179,6 +200,8 @@ const WHATSAPP = "5491154174107"; // número del shop, formato internacional sin
 const API_URL = "https://script.google.com/macros/s/AKfycbxVKIRrPGN5i5GqCzyfwflpfdNv6F2jWFdV-ohHcVFtGzTA2Qp1rFLt6KB5fBUJCYg/exec";
 // false: los precios salen de DATA. true: salen de la planilla (Precio Efectivo = transferencia, Precio Tarjeta).
 const USE_SHEET_PRICES = true;
+// true: el pedido se confirma en la web (Apps Script). false: se pide por WhatsApp.
+const CHECKOUT_ON = false;
 const DATA = [{"n":"Camiseta titular nena","sp":"hockey","i":"camiseta","c":"Camisetas","tj":21500,"v":[{"s":"C001","t":"8","q":4,"p":19500,"w":35000},{"s":"C002","t":"10","q":16,"p":19500,"w":35000},{"s":"C003","t":"12","q":5,"p":19500,"w":35000}]},{"n":"Camiseta titular adulto","sp":"hockey","i":"camiseta","c":"Camisetas","tj":23000,"v":[{"s":"C004","t":"XS","q":3,"p":21000,"w":38000},{"s":"C006","t":"M","q":11,"p":21000,"w":38000},{"s":"C007","t":"L","q":9,"p":21000,"w":38000}]},{"n":"Camiseta suplente","sp":"hockey","i":"camiseta2","c":"Camisetas","tj":23000,"v":[{"s":"C022","t":"L","q":7,"p":21000,"w":38000},{"s":"C024","t":"XXL","q":5,"p":21000,"w":38000}]},{"n":"Camiseta arquera","sp":"hockey","i":"camiseta3","c":"Camisetas","tj":25000,"v":[{"s":"C035","t":"XL","q":3,"p":23000,"w":40000}]},{"n":"Pollera de juego nena","sp":"hockey","i":"pollera","c":"Polleras","tj":24500,"v":[{"s":"C010","t":"8","q":2,"p":23000,"w":34000},{"s":"C011","t":"10","q":17,"p":23000,"w":34000},{"s":"C012","t":"12","q":6,"p":23000,"w":34000}]},{"n":"Pollera de juego adulto","sp":"hockey","i":"pollera","c":"Polleras","tj":26000,"v":[{"s":"C014","t":"S","q":2,"p":24000,"w":37000},{"s":"C015","t":"M","q":5,"p":24000,"w":37000},{"s":"C016","t":"L","q":3,"p":24000,"w":37000},{"s":"C017","t":"XL","q":3,"p":24000,"w":37000}]},{"n":"Medias titulares celestes","sp":"hockey","i":"media","c":"Medias","tj":9500,"v":[{"s":"C025","t":"T2","q":12,"p":8500,"w":13000}]},{"n":"Medias suplentes blancas","sp":"hockey","i":"media","c":"Medias","tj":9500,"v":[{"s":"C029","t":"T3","q":21,"p":8500,"w":13000}]},{"n":"Musculosa de entrenamiento","sp":"hockey","i":"musculosa","c":"Entrenamiento","tj":21000,"v":[{"s":"C058","t":"XS","q":1,"p":19000,"w":32000},{"s":"C060","t":"M","q":4,"p":19000,"w":32000},{"s":"C061","t":"L","q":12,"p":19000,"w":32000},{"s":"C062","t":"XL","q":4,"p":19000,"w":32000}]},{"n":"Camperón","sp":"hockey","i":"camperon","c":"Abrigo","tj":100000,"v":[{"s":"C055","t":"XL","q":1,"p":90000,"w":140000},{"s":"C056","t":"XXL","q":1,"p":90000,"w":140000}]},{"n":"Palero chico","sp":"hockey","i":"palero","c":"Paleros","tj":62000,"v":[{"s":"C037","t":"Único","q":2,"p":55800,"w":90000}]},{"n":"Palero grande","sp":"hockey","i":"palero","c":"Paleros","tj":100000,"v":[{"s":"C038","t":"Único","q":1,"p":90000,"w":160000}]}];
 const $=s=>document.querySelector(s);
 const fmt=n=>"$"+n.toLocaleString("es-AR");
@@ -221,8 +244,9 @@ const svg=p=>PHOTO[p.n]?`<img src="./${PHOTO[p.n]}.jpg" alt="${esc(p.n)}" loadin
 
 let store=null;try{store=window.localStorage}catch(e){}
 let cart=[];try{cart=JSON.parse(store?.getItem("bshop-cart")||"[]")}catch(e){cart=[]}
-const save=()=>{try{store?.setItem("bshop-cart",JSON.stringify(cart));store?.setItem("bshop-nm",$("#nm").value)}catch(e){}};
-const bySku={};DATA.forEach((p,i)=>{p.id=i;p._sel=p.v.length===1?p.v[0].t:null;p._q=1;p.v.forEach(v=>bySku[v.s]={p,v})});
+const save=()=>{try{store?.setItem("bshop-cart",JSON.stringify(cart));store?.setItem("bshop-nm",$("#nm").value);store?.setItem("bshop-tel",$("#tel").value)}catch(e){}};
+const nuevoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);let CLIENT_ID=nuevoId();
+const bySku={};DATA.forEach((p,i)=>{p.v.forEach(v=>{if(!v.tj)v.tj=p.tj});p.id=i;p._sel=p.v.length===1?p.v[0].t:null;p._q=1;p.v.forEach(v=>bySku[v.s]={p,v})});
 cart=cart.filter(c=>bySku[c.s]).map(c=>({s:c.s,q:Math.min(c.q,bySku[c.s].v.q)}));
 
 const FILTERS=["Todo","Nena","Camisetas","Polleras","Medias","Entrenamiento","Abrigo","Paleros"];
@@ -241,7 +265,7 @@ function card(p){
   <div class="pic">${svg(p)}${pct>0?`<span class="off">${pct}% OFF</span>`:""}${p.v.reduce((a,x)=>a+x.q,0)<=3?`<span class="sp">ÚLTIMAS UNIDADES</span>`:""}</div>
   <div class="body"><h3>${esc(p.n)}</h3>
   <div class="pr"><b class="price">${!v&&lo!==hi?"desde ":""}${fmt(price)}</b>${was>price?`<s class="price">${fmt(was)}</s>`:""}</div>
-  <div class="tj">Con tarjeta en el shop: <span class="price">${fmt(p.tj)}</span></div>
+  <div class="tj">Efectivo al retirar · Transferencia: <span class="price">${fmt(v?v.tj:Math.min(...p.v.map(x=>x.tj)))}</span></div>
   ${p.v.length>1?`<div class="sizes" role="group" aria-label="Talle o variante">${p.v.map(x=>`<button class="sz" data-t="${esc(x.t)}" aria-pressed="${x.t===p._sel}">${esc(x.t)}</button>`).join("")}</div>`:""}
   <div class="left ${v&&avail<=3?"low":""}">${left}</div>
   <div class="row"><div class="qty"><button data-a="-" aria-label="Menos">−</button><span>${p._q}</span><button data-a="+" aria-label="Más">+</button></div>
@@ -255,16 +279,48 @@ function render(){
   const u=list.reduce((a,p)=>a+p.v.reduce((b,v)=>b+v.q,0),0);
   $("#shown").textContent=`${list.length} productos · ${u} unidades`+(LIVE_AT?` · stock al ${LIVE_AT}`:"");
 }
+const pg=()=>document.querySelector('input[name="pg"]:checked').value;
+const unit=v=>pg()==="Transferencia"?v.tj:v.p;
+let sending=false;
 function renderCart(){
-  const n=cart.reduce((a,c)=>a+c.q,0), tot=cart.reduce((a,c)=>a+c.q*bySku[c.s].v.p,0);
-  $("#count").textContent=n;$("#total").textContent=fmt(tot);
-  $("#items").innerHTML=cart.length?cart.map(c=>{const {p,v}=bySku[c.s];return `<div class="it" data-s="${esc(c.s)}"><span class="n">${esc(p.n)}</span><span class="price">${fmt(v.p*c.q)}</span><span class="d">${p.v.length>1?esc(v.t)+" · ":""}${fmt(v.p)} c/u</span><span></span><div class="ctl"><div class="qty"><button data-c="-" aria-label="Menos">−</button><span>${c.q}</span><button data-c="+" aria-label="Más">+</button></div><button class="rm" data-c="x">Quitar</button></div></div>`}).join(""):`<p class="empty">Todavía no agregaste nada.</p>`;
-  const nm=$("#nm").value.trim(), ok=cart.length&&nm.length>1;
-  const lines=cart.map(c=>{const {p,v}=bySku[c.s];return `• ${c.q} x ${p.n}${p.v.length>1?` (${v.t})`:""}: ${fmt(v.p*c.q)}`});
-  const msg=`Hola! Quiero hacer este pedido de la liquidación de hockey Banco Shop:\n\n${lines.join("\n")}\n\nTotal: ${fmt(tot)} (pago por transferencia)\nNombre: ${nm}\nRetiro: ${$("#ret").value}\n\n¿Me confirman stock y me pasan los datos para transferir?`;
+  const n=cart.reduce((a,c)=>a+c.q,0), tot=cart.reduce((a,c)=>a+c.q*unit(bySku[c.s].v),0);
+  $("#count").textContent=n;$("#total").textContent=fmt(tot);$("#totLbl").textContent=pg()==="Transferencia"?"Total transferencia":"Total efectivo";
+  $("#items").innerHTML=cart.length?cart.map(c=>{const {p,v}=bySku[c.s];return `<div class="it" data-s="${esc(c.s)}"><span class="n">${esc(p.n)}</span><span class="price">${fmt(unit(v)*c.q)}</span><span class="d">${p.v.length>1?esc(v.t)+" · ":""}${fmt(unit(v))} c/u</span><span></span><div class="ctl"><div class="qty"><button data-c="-" aria-label="Menos">−</button><span>${c.q}</span><button data-c="+" aria-label="Más">+</button></div><button class="rm" data-c="x">Quitar</button></div></div>`}).join(""):`<p class="empty">Todavía no agregaste nada.</p>`;
+  const nm=$("#nm").value.trim(), tel=$("#tel").value.replace(/\D/g,""), ok=cart.length&&nm.length>2&&tel.length>=8;
+  const lines=cart.map(c=>{const {p,v}=bySku[c.s];return `• ${c.q} x ${p.n}${p.v.length>1?` (${v.t})`:""}: ${fmt(unit(v)*c.q)}`});
+  const msg=`Hola! Quiero hacer este pedido en Banco Shop:\n\n${lines.join("\n")}\n\nTotal: ${fmt(tot)} (${pg().toLowerCase()})\nNombre: ${nm}\nRetiro: ${$("#ret").value}`;
   const a=$("#wa");a.href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;a.setAttribute("aria-disabled",ok?"false":"true");
-  $("#hint").textContent=!cart.length?"Agregá productos para armar el pedido.":!ok?"Completá tu nombre para enviar el pedido.":"Se abre WhatsApp con el pedido escrito. Solo tenés que enviarlo.";
+  $("#buy").disabled=!ok||sending;
+  if(!sending)$("#hint").textContent=!cart.length?"Agregá productos para armar el pedido.":!ok?"Completá tu nombre y celular para confirmar.":pg()==="Efectivo"?"Te reservamos el pedido 3 días y lo pagás al retirar.":"Al confirmar te mostramos los datos para transferir.";
   save();
+}
+function hint(t,err){const h=$("#hint");h.textContent=t;h.classList.toggle("err",!!err)}
+async function comprar(){
+  if(!API_URL||!CHECKOUT_ON||sending)return;
+  sending=true;renderCart();hint("Enviando pedido…");
+  const d={action:"crearPedido",clientId:CLIENT_ID,nombre:$("#nm").value,telefono:$("#tel").value,email:$("#em").value,retiro:$("#ret").value,pago:pg(),web:$("#hp").value,
+    items:cart.map(c=>({cod:c.s,cantidad:c.q}))};
+  let r=null;
+  try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),30000);
+    r=await (await fetch(API_URL,{method:"POST",body:JSON.stringify(d),signal:ctl.signal})).json()}catch(e){r=null}
+  sending=false;
+  if(!r){renderCart();hint("No pudimos enviar el pedido. Probá de nuevo o pedilo por WhatsApp.",true);$("#wa").hidden=false;return}
+  if(!r.ok){
+    if(r.sinStock){await cargarStock();const nombres=r.sinStock.map(x=>{const b=bySku[x.cod];return b?`${b.p.n}${b.p.v.length>1?" "+b.v.t:""} (quedan ${x.disponible})`:x.cod});
+      cart=cart.map(c=>{const x=r.sinStock.find(z=>z.cod===c.s);return x?{s:c.s,q:Math.min(c.q,x.disponible)}:c}).filter(c=>c.q>0);
+      renderCart();render();hint("Ya no hay stock suficiente de: "+nombres.join(", ")+". Ajustamos tu pedido, revisalo y confirmá de nuevo.",true)}
+    else{renderCart();hint(r.error||"No pudimos enviar el pedido.",true)}
+    return}
+  const lugar=r.retiro==="Administración"?"Administración del club (todos los días 9 a 21)":"el shop del club (mar y jue 18 a 21, sáb 10 a 17)";
+  const waTxt=encodeURIComponent(`Hola! Hice el pedido ${r.pedidoId} en la web.`+(r.pago==="Transferencia"?" Te mando el comprobante de la transferencia.":""));
+  $("#done").innerHTML=`<h3>¡Pedido confirmado!</h3><div>Número de pedido</div><div class="big">${esc(r.pedidoId)}</div>
+   <div>Total ${r.pago==="Transferencia"?"a transferir":"a pagar en efectivo al retirar"}: <b class="price">${fmt(r.total)}</b></div>
+   ${r.pago==="Transferencia"?(r.datosTransferencia?`<div>Transferí a:</div><div class="box">${esc(r.datosTransferencia)}</div><div>Mandanos el comprobante por WhatsApp con tu número de pedido. Lo preparamos cuando se acredita.</div>`:`<div>Te escribimos por WhatsApp con los datos para transferir.</div>`)
+     :`<div>Te lo reservamos hasta el ${esc(r.vence)}.</div>`}
+   <div>Retirás en ${lugar} con tu DNI. Te avisamos por WhatsApp cuando esté listo.</div>
+   <a class="wa" href="https://wa.me/${WHATSAPP}?text=${waTxt}" target="_blank" rel="noopener">${r.pago==="Transferencia"?"Enviar comprobante por WhatsApp":"Escribinos por WhatsApp"}</a>`;
+  $("#form").hidden=true;$("#done").hidden=false;$("#items").hidden=true;
+  cart=[];CLIENT_ID=nuevoId();save();renderCart();cargarStock();
 }
 $("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;flt=b.dataset.f;document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));render()});
 $("#q").addEventListener("input",e=>{q=e.target.value;render()});
@@ -281,11 +337,13 @@ $("#grid").addEventListener("click",e=>{
 $("#items").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;const s=b.closest(".it").dataset.s;const c=cart.find(c=>c.s===s);const max=bySku[s].v.q;
   if(b.dataset.c==="+")c.q=Math.min(max,c.q+1);else if(b.dataset.c==="-")c.q--;else c.q=0;
   cart=cart.filter(c=>c.q>0);renderCart();render()});
-const open=v=>{$("#cartWrap").classList.toggle("open",v)};
+const open=v=>{$("#cartWrap").classList.toggle("open",v);if(v&&!$("#done").hidden&&cart.length){$("#done").hidden=true;$("#form").hidden=false;$("#items").hidden=false}};
 $("#openCart").addEventListener("click",()=>open(true));$("#close").addEventListener("click",()=>open(false));$("#scrim").addEventListener("click",()=>open(false));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")open(false)});
-$("#nm").addEventListener("input",renderCart);$("#ret").addEventListener("change",renderCart);
-try{$("#nm").value=store?.getItem("bshop-nm")||""}catch(e){}
+$("#nm").addEventListener("input",renderCart);$("#tel").addEventListener("input",renderCart);$("#ret").addEventListener("change",renderCart);
+document.querySelectorAll('input[name="pg"]').forEach(x=>x.addEventListener("change",renderCart));
+$("#buy").addEventListener("click",comprar);
+try{$("#nm").value=store?.getItem("bshop-nm")||"";$("#tel").value=store?.getItem("bshop-tel")||""}catch(e){}
 render();renderCart();
 function applyLive(r){
   if(!r||!r.ok||!Array.isArray(r.productos))return;
@@ -293,15 +351,17 @@ function applyLive(r){
   LIVE_AT=String(r.actualizado||"").slice(11,16);
   DATA.forEach(p=>{
     p.v.forEach(v=>{const x=cat[v.s];v.q=x?Math.max(0,Math.floor(x.stock)):0;
-      if(USE_SHEET_PRICES&&x&&x.precioEfectivo>0){v.p=x.precioEfectivo;if(x.precioTarjeta>0)p.tj=x.precioTarjeta}});
+      if(USE_SHEET_PRICES&&x&&x.precioEfectivo>0){v.p=x.precioEfectivo;if(x.precioTarjeta>0)v.tj=x.precioTarjeta}});
     p.v=p.v.filter(v=>v.q>0);
     if(!p.v.find(v=>v.t===p._sel))p._sel=p.v.length===1?p.v[0].t:null;
   });
   cart=cart.map(c=>({s:c.s,q:Math.min(c.q,bySku[c.s].v.q)})).filter(c=>c.q>0);save();
   render();renderCart();
 }
-if(API_URL){const ctl=new AbortController();setTimeout(()=>ctl.abort(),12000);
-  fetch(API_URL+"?action=catalogo",{signal:ctl.signal}).then(r=>r.json()).then(applyLive).catch(()=>{});}
+function cargarStock(){if(!API_URL)return Promise.resolve();const ctl=new AbortController();setTimeout(()=>ctl.abort(),12000);
+  return fetch(API_URL+"?action=catalogo",{signal:ctl.signal}).then(r=>r.json()).then(applyLive).catch(()=>{});}
+cargarStock();
+if(!API_URL||!CHECKOUT_ON){$("#buy").hidden=true;$("#wa").hidden=false}
 }
 </script>
 </body>

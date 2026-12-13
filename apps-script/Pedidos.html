@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f3f6fa;color:#1e2352}
+header{background:#0a2f5c;color:#fff;padding:14px 16px}
+header h1{margin:0;font-size:19px}header p{margin:2px 0 0;font-size:13px;opacity:.8}
+.wrap{max-width:760px;margin:auto;padding:14px}
+.box{background:#fff;border:1px solid #dde1e4;border-radius:8px;padding:14px;margin-bottom:12px}
+label{display:grid;gap:4px;font-size:13px;font-weight:600;margin-bottom:10px}
+input{min-height:44px;border:1px solid #cfd6dc;border-radius:6px;padding:0 10px;font-size:16px}
+button{min-height:42px;border:0;border-radius:6px;padding:0 14px;font-weight:700;font-size:14px;cursor:pointer}
+.pri{background:#0f6bae;color:#fff}.ok{background:#1f8f4e;color:#fff}.sec{background:#e6ebf0;color:#1e2352}.danger{background:transparent;color:#c0262d;text-decoration:underline}
+.wa{background:#1fa855;color:#fff;text-decoration:none;display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:6px;font-weight:700;font-size:14px}
+.tabs{display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap}
+.tabs button[aria-pressed=true]{background:#1e2352;color:#fff}
+.ped h2{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.est{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:#e6ebf0;white-space:nowrap}
+.est.e1{background:#fff3cd;color:#7a5800}.est.e2{background:#dbeafe;color:#0a3d7a}.est.e3{background:#d1fae5;color:#065f46}.est.e4{background:#e5e7eb;color:#4b5563}
+.meta{color:#4f5b66;font-size:13px;margin:4px 0 8px}
+pre{white-space:pre-wrap;font:14px/1.45 inherit;margin:0 0 8px;background:#f7f9fb;padding:8px;border-radius:6px}
+.tot{font-weight:700;font-size:16px;margin-bottom:10px}
+.acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hist{font-size:12px;color:#6b7680;white-space:pre-wrap;margin-top:8px}
+.msg{padding:10px 12px;border-radius:6px;margin-bottom:12px;display:none}.msg.err{display:block;background:#fde8e8;color:#8a1c1c}.msg.inf{display:block;background:#e8f0fb;color:#0a2f5c}
+.empty{text-align:center;color:#6b7680;padding:30px 0}
+</style>
+</head>
+<body>
+<header><h1>Pedidos web</h1><p>Banco Shop · panel del shop</p></header>
+<div class="wrap">
+  <div class="box" id="login">
+    <label>Tu nombre<input id="usr" autocomplete="name" placeholder="Ej: Malena"></label>
+    <label>PIN<input id="pin" type="password" inputmode="numeric" autocomplete="off"></label>
+    <button class="pri" id="entrar">Entrar</button>
+  </div>
+  <div id="app" hidden>
+    <div class="tabs">
+      <button class="sec" data-t="0" aria-pressed="true">Activos</button>
+      <button class="sec" data-t="1" aria-pressed="false">Últimos 30 días</button>
+      <button class="sec" id="recargar">Actualizar</button>
+      <span class="meta" id="quien"></span>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div id="lista"></div>
+  </div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const fmt=n=>"$"+Number(n||0).toLocaleString("es-AR");
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let pin=sessionStorage.getItem("bs_pin")||"", usr=localStorage.getItem("bs_usr")||"", todos=false, ocupado=false;
+$("#usr").value=usr;
+const EST_CLASE={"Esperando transferencia":"e1","Reservado (paga al retirar)":"e1","Pagado":"e2","Listo para retirar":"e3"};
+function msg(t,tipo){const m=$("#msg");m.className="msg "+(t?tipo:"");m.textContent=t||""}
+function wa(p){
+  let tel=String(p.telefono).replace(/\D/g,"");
+  if(tel.startsWith("0"))tel=tel.slice(1);
+  if(!tel.startsWith("54"))tel="549"+tel;
+  const lugar=p.retiro==="Administración"?"en Administración del club (todos los días 9 a 21)":"en el shop del club (mar y jue 18 a 21, sáb 10 a 17)";
+  const cobro=p.pago==="Efectivo"?` Total a pagar en efectivo: ${fmt(p.total)}.`:"";
+  const t=`Hola ${p.nombre.split(" ")[0]}! Tu pedido ${p.id} de Banco Shop está listo. Podés retirarlo ${lugar} con tu DNI.${cobro}`;
+  return `https://wa.me/${tel}?text=${encodeURIComponent(t)}`;
+}
+function botones(p){
+  const b=[];
+  if(p.estado==="Esperando transferencia")b.push(`<button class="ok" data-a="pago">Confirmar transferencia</button>`);
+  if(p.estado==="Pagado"||p.estado==="Reservado (paga al retirar)")b.push(`<button class="pri" data-a="listo">Marcar listo</button>`);
+  if(p.estado==="Pagado"||p.estado==="Listo para retirar"||p.estado==="Reservado (paga al retirar)")
+    b.push(`<button class="ok" data-a="entregado">${p.ventaId?"Entregado":"Entregado y cobrado"}</button>`);
+  if(p.estado==="Listo para retirar")b.push(`<a class="wa" href="${wa(p)}" target="_blank" rel="noopener">Avisar por WhatsApp</a>`);
+  if(["Esperando transferencia","Reservado (paga al retirar)","Pagado","Listo para retirar"].includes(p.estado))b.push(`<button class="danger" data-a="cancelar">Cancelar</button>`);
+  return b.join("");
+}
+function pintar(lista){
+  $("#lista").innerHTML=lista.length?lista.map(p=>`<div class="box ped" data-id="${esc(p.id)}">
+    <h2><span>${esc(p.id)} · ${esc(p.nombre)}</span><span class="est ${EST_CLASE[p.estado]||"e4"}">${esc(p.estado)}</span></h2>
+    <div class="meta">${esc(p.fecha)} · ${esc(p.pago)} · retira en ${esc(p.retiro)} · tel ${esc(p.telefono)}${p.email?" · "+esc(p.email):""}${p.ventaId?"":p.vence?" · vence "+esc(p.vence):""}</div>
+    <pre>${esc(p.detalle)}</pre>
+    <div class="tot">Total ${fmt(p.total)}${p.pago==="Efectivo"&&!p.ventaId?" · a cobrar en efectivo":""}</div>
+    <div class="acc">${botones(p)}</div>
+    <div class="hist">${esc(p.historial)}</div></div>`).join(""):`<p class="empty">No hay pedidos ${todos?"en los últimos 30 días":"activos"}.</p>`;
+}
+function cargar(keep){
+  if(!keep)msg("Cargando…","inf");
+  google.script.run.withSuccessHandler(l=>{if(!keep)msg("");$("#login").hidden=true;$("#app").hidden=false;$("#quien").textContent="Operando como "+usr;pintar(l)})
+    .withFailureHandler(e=>{msg(e.message,"err");if(/PIN/.test(e.message)){sessionStorage.removeItem("bs_pin");$("#login").hidden=false;$("#app").hidden=true}})
+    .panelPedidos(pin,todos);
+}
+$("#entrar").addEventListener("click",()=>{
+  usr=$("#usr").value.trim();pin=$("#pin").value.trim();
+  if(!usr||!pin){alert("Completá tu nombre y el PIN.");return}
+  localStorage.setItem("bs_usr",usr);sessionStorage.setItem("bs_pin",pin);cargar();
+});
+document.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("click",()=>{todos=b.dataset.t==="1";document.querySelectorAll("[data-t]").forEach(x=>x.setAttribute("aria-pressed",x===b));cargar()}));
+$("#recargar").addEventListener("click",()=>cargar());
+const TEXTO={pago:"¿Confirmás que la transferencia ya está acreditada? Se graba la venta.",listo:"¿Marcar el pedido como listo para retirar?",
+  entregado:"¿Confirmás la entrega?",cancelar:"¿Cancelar el pedido? Si tenía venta grabada, se anula."};
+$("#lista").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-a]");if(!b||ocupado)return;
+  const id=b.closest(".ped").dataset.id,a=b.dataset.a;
+  let t=TEXTO[a];if(a==="entregado"&&b.textContent.includes("cobrado"))t="¿Entregaste el pedido y cobraste el efectivo? Se graba la venta.";
+  if(!confirm(id+": "+t))return;
+  ocupado=true;msg("Procesando…","inf");
+  google.script.run.withSuccessHandler(r=>{ocupado=false;msg(r.aviso||"Listo.",r.aviso?"err":"inf");cargar(true)})
+    .withFailureHandler(err=>{ocupado=false;msg(err.message,"err")})
+    .accionPedido(pin,id,a,usr);
+});
+if(pin&&usr)cargar();
+</script>
+</body>
+</html>

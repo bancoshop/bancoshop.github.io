@@ -1,5 +1,5 @@
 /**
- * BANCO SHOP - API para el ecommerce (etapa 1: solo lectura).
+ * BANCO SHOP - API para el ecommerce.
  *
  * Archivo nuevo del proyecto. No modifica ninguna función existente.
  * Lo único que cambia en Código.gs es la primera línea de doGet (ver README).
@@ -7,7 +7,10 @@
  * GET  <url /exec>?action=catalogo
  *   -> { ok:true, actualizado:'...', productos:[{ cod, articulo, categoria, deporte,
  *        precioTarjeta, precioEfectivo, stock }] }
- *   Solo productos activos. NUNCA devuelve costo, costo total ni margen.
+ *   Solo productos activos. stock = stock actual - lo reservado en pedidos web.
+ *   NUNCA devuelve costo, costo total ni margen.
+ * GET  <url /exec>?action=pedidos  -> panel del shop (pide PIN). Ver Pedidos.gs.
+ * POST <url /exec>  body (text/plain) = JSON { action:'crearPedido', ... } -> ver crearPedido_()
  */
 
 const WEB_CACHE_KEY = 'web_catalogo_v1';
@@ -18,9 +21,27 @@ function apiGet_(e) {
   try {
     const action = String(e.parameter.action || '');
     if (action === 'catalogo') out = webCatalogo_();
+    else if (action === 'pedidos') {
+      return HtmlService.createHtmlOutputFromFile('Pedidos')
+        .setTitle('Banco Shop · Pedidos web')
+        .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    }
     else out = { ok: false, error: 'Acción desconocida: ' + action };
   } catch (err) {
     out = { ok: false, error: err.message };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  let out;
+  try {
+    const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (d.action === 'crearPedido') out = crearPedido_(d);
+    else out = { ok: false, error: 'Acción desconocida.' };
+  } catch (err) {
+    out = { ok: false, error: 'No pudimos procesar el pedido. Probá de nuevo en un rato.' };
   }
   return ContentService.createTextOutput(JSON.stringify(out))
     .setMimeType(ContentService.MimeType.JSON);
@@ -34,6 +55,7 @@ function webCatalogo_() {
   const sh = SS.getSheetByName(SHEET_INV);
   const lastRow = sh.getLastRow();
   const productos = [];
+  const reservas = reservasPorCod_();
   if (lastRow >= INV_FIRST_DATA_ROW) {
     const values = sh.getRange(INV_FIRST_DATA_ROW, 1, lastRow - INV_FIRST_DATA_ROW + 1, INV_COL.DEPORTE).getValues();
     values.forEach(function (r) {
@@ -49,7 +71,7 @@ function webCatalogo_() {
         deporte: normalizarDeporte_(r[INV_COL.DEPORTE - 1]),
         precioTarjeta: Number(r[INV_COL.P_TARJETA - 1]) || 0,
         precioEfectivo: Number(r[INV_COL.P_EFECTIVO - 1]) || 0,
-        stock: isNaN(stock) ? 0 : Math.max(0, stock),
+        stock: isNaN(stock) ? 0 : Math.max(0, stock - (reservas[cod.trim()] || 0)),
       });
     });
   }
