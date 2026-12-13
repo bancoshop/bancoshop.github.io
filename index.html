@@ -175,6 +175,10 @@ footer a{color:#fff}
 <script>
 {
 const WHATSAPP = "5491154174107"; // número del shop, formato internacional sin + ni espacios
+// Stock en vivo desde la planilla (Apps Script). Vacío = usa los datos de abajo.
+const API_URL = "";
+// false: los precios salen de DATA. true: salen de la planilla (Precio Efectivo = transferencia, Precio Tarjeta).
+const USE_SHEET_PRICES = false;
 const DATA = [{"n":"Camiseta titular nena","sp":"hockey","i":"camiseta","c":"Camisetas","tj":25000,"v":[{"s":"C001","t":"8","q":4,"p":23000,"w":35000},{"s":"C002","t":"10","q":16,"p":23000,"w":35000},{"s":"C003","t":"12","q":5,"p":23000,"w":35000}]},{"n":"Camiseta titular adulto","sp":"hockey","i":"camiseta","c":"Camisetas","tj":27000,"v":[{"s":"C004","t":"XS","q":3,"p":24500,"w":38000},{"s":"C006","t":"M","q":11,"p":24500,"w":38000},{"s":"C007","t":"L","q":9,"p":24500,"w":38000}]},{"n":"Camiseta suplente","sp":"hockey","i":"camiseta2","c":"Camisetas","tj":27000,"v":[{"s":"C022","t":"L","q":7,"p":24500,"w":38000},{"s":"C024","t":"XXL","q":5,"p":24500,"w":38000}]},{"n":"Camiseta arquera","sp":"hockey","i":"camiseta3","c":"Camisetas","tj":28500,"v":[{"s":"C035","t":"XL","q":3,"p":26000,"w":40000}]},{"n":"Pollera de juego nena","sp":"hockey","i":"pollera","c":"Polleras","tj":24500,"v":[{"s":"C010","t":"8","q":2,"p":23000,"w":34000},{"s":"C011","t":"10","q":17,"p":23000,"w":34000},{"s":"C012","t":"12","q":6,"p":23000,"w":34000}]},{"n":"Pollera de juego adulto","sp":"hockey","i":"pollera","c":"Polleras","tj":26500,"v":[{"s":"C014","t":"S","q":2,"p":24000,"w":37000},{"s":"C015","t":"M","q":5,"p":24000,"w":37000},{"s":"C016","t":"L","q":3,"p":24000,"w":37000},{"s":"C017","t":"XL","q":3,"p":24000,"w":37000}]},{"n":"Medias titulares celestes","sp":"hockey","i":"media","c":"Medias","tj":9500,"v":[{"s":"C025","t":"T2","q":12,"p":8500,"w":13000}]},{"n":"Medias suplentes blancas","sp":"hockey","i":"media","c":"Medias","tj":9500,"v":[{"s":"C029","t":"T3","q":21,"p":8500,"w":13000}]},{"n":"Musculosa de entrenamiento","sp":"hockey","i":"musculosa","c":"Entrenamiento","tj":23000,"v":[{"s":"C058","t":"XS","q":1,"p":21000,"w":32000},{"s":"C060","t":"M","q":4,"p":21000,"w":32000},{"s":"C061","t":"L","q":12,"p":21000,"w":32000},{"s":"C062","t":"XL","q":4,"p":21000,"w":32000}]},{"n":"Camperón","sp":"hockey","i":"camperon","c":"Abrigo","tj":101000,"v":[{"s":"C055","t":"XL","q":1,"p":91000,"w":140000},{"s":"C056","t":"XXL","q":1,"p":91000,"w":140000}]},{"n":"Palero chico","sp":"hockey","i":"palero","c":"Paleros","tj":64500,"v":[{"s":"C037","t":"Único","q":2,"p":58500,"w":90000}]},{"n":"Palero grande","sp":"hockey","i":"palero","c":"Paleros","tj":114500,"v":[{"s":"C038","t":"Único","q":1,"p":104000,"w":160000}]}];
 const $=s=>document.querySelector(s);
 const fmt=n=>"$"+n.toLocaleString("es-AR");
@@ -245,7 +249,7 @@ function card(p){
 }
 function render(){
   const t=q.trim().toLowerCase();
-  const list=DATA.filter(p=>(flt==="Todo"||(flt==="Nena"&&p.n.includes("nena"))||p.c===flt)&&(!t||(p.n+" "+p.v.map(v=>v.t).join(" ")).toLowerCase().includes(t)));
+  const list=DATA.filter(p=>p.v.length&&(flt==="Todo"||(flt==="Nena"&&p.n.includes("nena"))||p.c===flt)&&(!t||(p.n+" "+p.v.map(v=>v.t).join(" ")).toLowerCase().includes(t)));
   $("#grid").innerHTML=list.length?list.map(card).join(""):`<p class="empty">No encontramos productos con ese filtro.</p>`;
   const u=list.reduce((a,p)=>a+p.v.reduce((b,v)=>b+v.q,0),0);
   $("#shown").textContent=`${list.length} productos · ${u} unidades`;
@@ -282,6 +286,20 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")open(false)});
 $("#nm").addEventListener("input",renderCart);$("#ret").addEventListener("change",renderCart);
 try{$("#nm").value=store?.getItem("bshop-nm")||""}catch(e){}
 render();renderCart();
+function applyLive(r){
+  if(!r||!r.ok||!Array.isArray(r.productos))return;
+  const cat={};r.productos.forEach(x=>cat[x.cod]=x);
+  DATA.forEach(p=>{
+    p.v.forEach(v=>{const x=cat[v.s];v.q=x?Math.max(0,Math.floor(x.stock)):0;
+      if(USE_SHEET_PRICES&&x&&x.precioEfectivo>0){v.p=x.precioEfectivo;if(x.precioTarjeta>0)p.tj=x.precioTarjeta}});
+    p.v=p.v.filter(v=>v.q>0);
+    if(!p.v.find(v=>v.t===p._sel))p._sel=p.v.length===1?p.v[0].t:null;
+  });
+  cart=cart.map(c=>({s:c.s,q:Math.min(c.q,bySku[c.s].v.q)})).filter(c=>c.q>0);save();
+  render();renderCart();
+}
+if(API_URL){const ctl=new AbortController();setTimeout(()=>ctl.abort(),12000);
+  fetch(API_URL+"?action=catalogo",{signal:ctl.signal}).then(r=>r.json()).then(applyLive).catch(()=>{});}
 }
 </script>
 </body>
