@@ -22,7 +22,7 @@ function apiGet_(e) {
     const action = String(e.parameter.action || '');
     if (action === 'catalogo') out = webCatalogo_();
     else if (action === 'pedidos') {
-      return HtmlService.createHtmlOutputFromFile('Pedidos')
+      return HtmlService.createHtmlOutputFromFile('PanelPedidos')
         .setTitle('Banco Shop · Pedidos web')
         .addMetaTag('viewport', 'width=device-width, initial-scale=1');
     }

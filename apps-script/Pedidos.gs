@@ -257,7 +257,7 @@ function avisarShop_(res, nombre, telefono, detalle) {
 }
 
 // ============================================================
-// PANEL DEL SHOP (lo llama Pedidos.html con google.script.run)
+// PANEL DEL SHOP (lo llama PanelPedidos.html con google.script.run)
 // ============================================================
 
 function validarPin_(pin) {
