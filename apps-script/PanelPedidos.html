@@ -61,32 +61,37 @@ $("#usr").value=usr;
 const EST_CLASE={"Esperando transferencia":"e1","Reservado (paga al retirar)":"e1","Pagado":"e2","Listo para retirar":"e3"};
 function msg(t,tipo){const m=$("#msg");m.className="msg "+(t?tipo:"");m.textContent=t||""}
 function wa(p){
-  let tel=String(p.telefono).replace(/\D/g,"");
-  if(tel.startsWith("0"))tel=tel.slice(1);
-  if(!tel.startsWith("54"))tel="549"+tel;
-  const lugar=p.retiro==="Administración"?"en Administración del club (todos los días 9 a 21)":"en el shop del club (mar y jue 18 a 21, sáb 10 a 17)";
-  const cobro=p.pago==="Efectivo"?` Total a pagar en efectivo: ${fmt(p.total)}.`:"";
-  const t=`Hola ${p.nombre.split(" ")[0]}! Tu pedido ${p.id} de Banco Shop está listo. Podés retirarlo ${lugar} con tu DNI.${cobro}`;
-  return `https://wa.me/${tel}?text=${encodeURIComponent(t)}`;
+  var tel=String(p.telefono).replace(/\D/g,"");
+  if(tel.indexOf("0")===0)tel=tel.slice(1);
+  if(tel.indexOf("54")!==0)tel="549"+tel;
+  var lugar=p.retiro==="Administración"?"en Administración del club (todos los días 9 a 21)":"en el shop del club (mar y jue 18 a 21, sáb 10 a 17)";
+  var cobro=p.pago==="Efectivo"?" Total a pagar en efectivo: "+fmt(p.total)+".":"";
+  var t="Hola "+p.nombre.split(" ")[0]+"! Tu pedido "+p.id+" de Banco Shop está listo. Podés retirarlo "+lugar+" con tu DNI."+cobro;
+  return "https://wa.me/"+tel+"?text="+encodeURIComponent(t);
 }
+function boton(clase,accion,texto){return '<button class="'+clase+'" data-a="'+accion+'">'+texto+'<\/button>'}
 function botones(p){
-  const b=[];
-  if(p.estado==="Esperando transferencia")b.push(`<button class="ok" data-a="pago">Confirmar transferencia</button>`);
-  if(p.estado==="Pagado"||p.estado==="Reservado (paga al retirar)")b.push(`<button class="pri" data-a="listo">Marcar listo</button>`);
-  if(p.estado==="Pagado"||p.estado==="Listo para retirar"||p.estado==="Reservado (paga al retirar)")
-    b.push(`<button class="ok" data-a="entregado">${p.ventaId?"Entregado":"Entregado y cobrado"}</button>`);
-  if(p.estado==="Listo para retirar")b.push(`<a class="wa" href="${wa(p)}" target="_blank" rel="noopener">Avisar por WhatsApp</a>`);
-  if(["Esperando transferencia","Reservado (paga al retirar)","Pagado","Listo para retirar"].includes(p.estado))b.push(`<button class="danger" data-a="cancelar">Cancelar</button>`);
+  var b=[],e=p.estado;
+  if(e==="Esperando transferencia")b.push(boton("ok","pago","Confirmar transferencia"));
+  if(e==="Pagado"||e==="Reservado (paga al retirar)")b.push(boton("pri","listo","Marcar listo"));
+  if(e==="Pagado"||e==="Listo para retirar"||e==="Reservado (paga al retirar)")b.push(boton("ok","entregado",p.ventaId?"Entregado":"Entregado y cobrado"));
+  if(e==="Listo para retirar")b.push('<a class="wa" href="'+esc(wa(p))+'" target="_blank" rel="noopener">Avisar por WhatsApp<\/a>');
+  if(["Esperando transferencia","Reservado (paga al retirar)","Pagado","Listo para retirar"].indexOf(e)>=0)b.push(boton("danger","cancelar","Cancelar"));
   return b.join("");
 }
+function tarjeta(p){
+  var meta=esc(p.fecha)+" · "+esc(p.pago)+" · retira en "+esc(p.retiro)+" · tel "+esc(p.telefono)+(p.email?" · "+esc(p.email):"")+(p.ventaId?"":(p.vence?" · vence "+esc(p.vence):""));
+  var tot="Total "+fmt(p.total)+(p.pago==="Efectivo"&&!p.ventaId?" · a cobrar en efectivo":"");
+  return '<div class="box ped" data-id="'+esc(p.id)+'">'+
+    '<h2><span>'+esc(p.id)+' · '+esc(p.nombre)+'<\/span><span class="est '+(EST_CLASE[p.estado]||"e4")+'">'+esc(p.estado)+'<\/span><\/h2>'+
+    '<div class="meta">'+meta+'<\/div>'+
+    '<pre>'+esc(p.detalle)+'<\/pre>'+
+    '<div class="tot">'+tot+'<\/div>'+
+    '<div class="acc">'+botones(p)+'<\/div>'+
+    '<div class="hist">'+esc(p.historial)+'<\/div><\/div>';
+}
 function pintar(lista){
-  $("#lista").innerHTML=lista.length?lista.map(p=>`<div class="box ped" data-id="${esc(p.id)}">
-    <h2><span>${esc(p.id)} · ${esc(p.nombre)}</span><span class="est ${EST_CLASE[p.estado]||"e4"}">${esc(p.estado)}</span></h2>
-    <div class="meta">${esc(p.fecha)} · ${esc(p.pago)} · retira en ${esc(p.retiro)} · tel ${esc(p.telefono)}${p.email?" · "+esc(p.email):""}${p.ventaId?"":p.vence?" · vence "+esc(p.vence):""}</div>
-    <pre>${esc(p.detalle)}</pre>
-    <div class="tot">Total ${fmt(p.total)}${p.pago==="Efectivo"&&!p.ventaId?" · a cobrar en efectivo":""}</div>
-    <div class="acc">${botones(p)}</div>
-    <div class="hist">${esc(p.historial)}</div></div>`).join(""):`<p class="empty">No hay pedidos ${todos?"en los últimos 30 días":"activos"}.</p>`;
+  $("#lista").innerHTML=lista.length?lista.map(tarjeta).join(""):'<p class="empty">No hay pedidos '+(todos?"en los últimos 30 días":"activos")+'.<\/p>';
 }
 function cargar(keep){
   if(!keep)msg("Cargando…","inf");
