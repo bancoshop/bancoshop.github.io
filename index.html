@@ -247,12 +247,13 @@ function card(p){
   <div class="row"><div class="qty"><button data-a="-" aria-label="Menos">−</button><span>${p._q}</span><button data-a="+" aria-label="Más">+</button></div>
   <button class="add" ${!v||avail<=0?"disabled":""}>Agregar</button></div></div></article>`;
 }
+let LIVE_AT="";
 function render(){
   const t=q.trim().toLowerCase();
   const list=DATA.filter(p=>p.v.length&&(flt==="Todo"||(flt==="Nena"&&p.n.includes("nena"))||p.c===flt)&&(!t||(p.n+" "+p.v.map(v=>v.t).join(" ")).toLowerCase().includes(t)));
   $("#grid").innerHTML=list.length?list.map(card).join(""):`<p class="empty">No encontramos productos con ese filtro.</p>`;
   const u=list.reduce((a,p)=>a+p.v.reduce((b,v)=>b+v.q,0),0);
-  $("#shown").textContent=`${list.length} productos · ${u} unidades`;
+  $("#shown").textContent=`${list.length} productos · ${u} unidades`+(LIVE_AT?` · stock al ${LIVE_AT}`:"");
 }
 function renderCart(){
   const n=cart.reduce((a,c)=>a+c.q,0), tot=cart.reduce((a,c)=>a+c.q*bySku[c.s].v.p,0);
@@ -289,6 +290,7 @@ render();renderCart();
 function applyLive(r){
   if(!r||!r.ok||!Array.isArray(r.productos))return;
   const cat={};r.productos.forEach(x=>cat[x.cod]=x);
+  LIVE_AT=String(r.actualizado||"").slice(11,16);
   DATA.forEach(p=>{
     p.v.forEach(v=>{const x=cat[v.s];v.q=x?Math.max(0,Math.floor(x.stock)):0;
       if(USE_SHEET_PRICES&&x&&x.precioEfectivo>0){v.p=x.precioEfectivo;if(x.precioTarjeta>0)p.tj=x.precioTarjeta}});
