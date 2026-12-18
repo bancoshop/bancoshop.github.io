@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Banco Shop Hockey Liquidación</title>
+<title>Banco Shop · Rugby y Hockey</title>
 <link rel="icon" href="./escudo.jpg">
-<meta name="claude:search" content="Tienda online de liquidación total de indumentaria de hockey de un club por cambio de sponsor, con hasta 45% de descuento. Se eligen productos y talles, se arman en un carrito y el pedido se envía por WhatsApp para pagar por transferencia y retirar en el club. Estilo de tienda deportiva en celeste, blanco y azul marino.">
+<meta name="claude:search" content="Tienda online del Club Banco Nación: indumentaria de rugby, liquidación de hockey con hasta 45% de descuento y regalos del club. Se eligen productos y talles, se confirma el pedido y se retira en el club. Estilo de tienda deportiva en celeste, blanco y azul marino.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700;125,800;125,900&family=Montserrat:wght@400;500;600;700&family=Courier+Prime:wght@700&family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -33,8 +33,20 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .top div{max-width:1240px;margin:auto;height:64px;padding:0 max(5vw,16px);display:flex;align-items:center;gap:10px}
 .top img{width:40px;height:40px;border-radius:50%;object-fit:cover}
 .logo{font-family:Archivo,sans-serif;font-stretch:125%;font-weight:800;font-size:18px}.logo span{color:var(--blue)}
-.liq{background:#1A2450;color:#fff;overflow:hidden;border-bottom:6px solid #4BA3E3}
-.lin{max-width:1240px;margin:auto;padding:clamp(24px,4vw,48px) max(5vw,16px);position:relative;min-height:clamp(300px,34vw,420px)}
+.hero{display:grid;position:relative;overflow:hidden;border-bottom:6px solid #4BA3E3}
+.slide{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s;overflow:hidden}.slide.on{opacity:1;visibility:visible}
+.liq{background:#1A2450;color:#fff}
+.fx{background:#9C1C2B;color:#fff}.fx .ring{background:radial-gradient(circle,#9C1C2B 0 52%,#B2283A 52% 70%,#9C1C2B 70%)}.fx .kick{color:#FFD9A0}.fx .lt .tot{color:#FFD23F}
+.fx .seal{box-shadow:0 0 0 4px #9C1C2B,0 0 0 7px #FFD23F;transform:rotate(-6deg)}
+.snow{position:absolute;inset:0;background-image:radial-gradient(#ffffff55 1.5px,transparent 2px),radial-gradient(#ffffff33 1px,transparent 1.5px);background-size:46px 46px,23px 23px;background-position:0 0,11px 15px;pointer-events:none}
+.cta{position:relative;margin-top:22px;min-height:48px;padding:0 22px;border:0;border-radius:4px;background:#fff;color:#1A2450;font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.5px}
+.fx .cta{color:#9C1C2B}
+.hnav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:40px;height:56px;border:0;border-radius:4px;background:rgba(0,0,0,.25);color:#fff;font-size:30px;line-height:1}.hnav.prev{left:6px}.hnav.next{right:6px}
+.dots{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;z-index:2}
+.dots button{width:44px;height:24px;border:0;background:transparent;padding:0;display:grid;place-items:center}
+.dots button::after{content:"";width:28px;height:5px;border-radius:3px;background:rgba(255,255,255,.45)}.dots button[aria-current=true]::after{background:#fff}
+@media(max-width:640px){.hnav{display:none}}
+.lin{max-width:1240px;margin:auto;padding:clamp(24px,4vw,48px) max(5vw,16px) 56px;position:relative;min-height:clamp(300px,34vw,420px)}
 .ring{position:absolute;right:-6%;top:50%;width:clamp(320px,46vw,620px);aspect-ratio:1;border-radius:50%;transform:translateY(-50%);background:radial-gradient(circle,#1A2450 0 52%,#233467 52% 70%,#1A2450 70%)}
 .seal{position:absolute;right:max(5vw,16px);top:clamp(16px,3vw,36px);width:clamp(150px,22vw,250px);height:clamp(150px,22vw,250px);overflow:hidden;border-radius:50%;background:#FFD23F;color:#1A2450;box-shadow:0 0 0 4px #1A2450,0 0 0 7px #FFD23F;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transform:rotate(8deg);padding:10%;font-family:"Barlow Condensed",sans-serif;z-index:1}
 .s1{font-weight:800;letter-spacing:.2em;font-size:clamp(13px,1.8vw,22px)}
@@ -58,18 +70,31 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .steps b.n{flex:none;width:32px;height:32px;border-radius:6px;background:var(--sky);color:#fff;display:grid;place-items:center}
 @media(max-width:760px){.nin{grid-template-columns:1fr}}
 </style>
-<div class="notice mono">Hockey en liquidación: comprás acá, pagás por transferencia o en efectivo y retirás en el club</div>
+<div class="notice mono">Rugby, hockey y regalos del club: comprás acá, pagás por transferencia o en efectivo y retirás en el club</div>
 <div class="top"><div><img src="./escudo.jpg" alt="Escudo Rugby Banco"><span class="logo">BANCO <span>SHOP</span></span></div></div>
-<header class="liq"><div class="lin">
+<header class="hero" aria-roledescription="carrusel" aria-label="Novedades">
+<section class="slide liq on" aria-roledescription="diapositiva" aria-label="1 de 2: Liquidación hockey"><div class="lin">
 <div class="ring" aria-hidden="true"></div>
 <div class="seal"><span class="s1">POR</span><span class="s2">CAMBIO DE<br>SPONSOR</span><span class="s3">Se renueva la indumentaria 2027</span></div>
 <div class="kick">BANCO SHOP · HOCKEY</div>
 <h1 class="lt"><span>LIQUIDACIÓN</span><span class="tot">TOTAL</span></h1>
 <div class="lrow"><div class="pct"><small class="h">HASTA</small>45%<small>OFF</small></div>
 <p>Toda la indumentaria de hockey actual: camisetas, polleras, medias, abrigos y paleros. <strong>Hasta agotar stock.</strong></p></div>
-</div></header>
+<button class="cta" data-go="hockey">Ver liquidación</button>
+</div></section>
+<section class="slide fx" aria-roledescription="diapositiva" aria-label="2 de 2: Regalos para las fiestas"><div class="lin">
+<div class="ring" aria-hidden="true"></div><div class="snow" aria-hidden="true"></div>
+<div class="seal"><span class="s1">FELICES</span><span class="s2">FIESTAS</span><span class="s3">Banco Shop</span></div>
+<div class="kick">BANCO SHOP · REGALOS</div>
+<h2 class="lt"><span>REGALÁ</span><span class="tot">BANCO</span></h2>
+<div class="lrow"><p>Gorras, termos, botellas, llaveros, camisetas y más para regalar estas fiestas. Comprás online y lo retirás en el club. <strong>Hasta agotar stock.</strong></p></div>
+<button class="cta" data-go="club">Ver regalos</button>
+</div></section>
+<button class="hnav prev" aria-label="Anterior">‹</button><button class="hnav next" aria-label="Siguiente">›</button>
+<div class="dots" role="group" aria-label="Elegir diapositiva"><button aria-label="Liquidación hockey" aria-current="true"></button><button aria-label="Regalos para las fiestas"></button></div>
+</header>
 <section class="navyb"><div class="nin">
-<div><p><strong style="color:#fff">Cómo comprar.</strong> Talles nena y adulto, sin envío: retirás en el club.</p>
+<div><p><strong style="color:#fff">Cómo comprar.</strong> Talles niños y adultos, sin envío: retirás en el club.</p>
 <ol class="steps">
 <li><b class="n">1</b><span><strong>Armá tu pedido</strong> eligiendo producto, talle y cantidad.</span></li>
 <li><b class="n">2</b><span><strong>Confirmá el pedido</strong> con tus datos y elegí cómo pagás: transferencia o efectivo al retirar.</span></li>
@@ -82,13 +107,15 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .chips{display:flex;gap:6px;overflow-x:auto;flex:1 1 360px;scrollbar-width:none}
 .chip{flex:none;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
 .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.search{flex:1 1 200px;min-height:44px;border-radius:4px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+.cat{flex:0 1 190px}.search{flex:1 1 200px;min-height:44px;border-radius:4px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
 .cartbtn{min-height:44px;padding:0 16px;border-radius:4px;border:0;background:var(--navy);color:#fff;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.5px;display:flex;gap:8px;align-items:center}
 .cartbtn i{font-style:normal;background:#fff;color:var(--navy);border-radius:999px;min-width:22px;padding:0 6px;font-size:12px}
+@media(max-width:640px){.bwrap{gap:8px;padding:8px 12px}.bar .cat,.bar .search{flex:1 1 0;min-height:40px;font-size:15px;padding:0 8px}.cartbtn{min-height:40px;padding:0 10px;font-size:13px}.chips{flex-basis:100%}}
 </style>
 <nav class="bar"><div class="bwrap">
-<div class="chips" id="chips" role="group" aria-label="Filtrar"></div>
-<input class="search" id="q" type="search" placeholder="Buscar: camiseta, pollera, 10, XL…" aria-label="Buscar">
+<div class="chips" id="chips" role="group" aria-label="Filtrar por deporte"></div>
+<select class="search cat" id="cat" aria-label="Categoría"></select>
+<input class="search" id="q" type="search" placeholder="Buscar producto o talle" aria-label="Buscar">
 <button class="cartbtn" id="openCart" aria-label="Ver pedido">Mi pedido <i id="count">0</i></button>
 </div></nav>
 
@@ -99,6 +126,7 @@ main{max-width:1240px;margin:auto;padding:22px max(5vw,16px) 60px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
 .pic{background:#fff;border-bottom:1px solid var(--line);aspect-ratio:4/3;display:grid;place-items:center;position:relative}
 .pic svg{width:62%;height:78%}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:34px 10px 8px}
+.alt{position:absolute;bottom:8px;right:8px;z-index:1;min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:#fff;color:#1E2352;font-size:12px;font-weight:700}
 .off{position:absolute;top:10px;left:10px;z-index:1;background:var(--hot);color:#fff;font:700 14px "Courier Prime";padding:3px 8px}
 .sp{position:absolute;top:10px;right:10px;z-index:1;font:700 13px "Courier Prime";color:var(--blue);background:var(--card);padding:3px 8px}
 .body{padding:14px;display:flex;flex-direction:column;gap:10px;flex:1}
@@ -121,7 +149,7 @@ main{max-width:1240px;margin:auto;padding:22px max(5vw,16px) 60px}
 .empty{padding:40px 0;text-align:center;color:var(--mut)}
 </style>
 <main>
-<div class="meta"><span id="shown"></span><span>Descuento sobre lista vigente. Precio grande: efectivo al retirar. Stock actualizado en vivo.</span></div>
+<div class="meta"><span id="shown"></span><span>Precio grande: efectivo al retirar. Liquidación: descuento sobre lista vigente. Stock en vivo.</span></div>
 <div class="grid" id="grid"></div>
 </main>
 
@@ -203,7 +231,7 @@ const USE_SHEET_PRICES = true;
 // true: el pedido se confirma en la web (Apps Script). false: se pide por WhatsApp.
 const CHECKOUT_ON = true;
 const MAIL_SHOP = "bnrugbyhockeyshop@gmail.com";
-const DATA = [{"n":"Camiseta titular nena","sp":"hockey","i":"camiseta","c":"Camisetas","tj":21500,"v":[{"s":"C001","t":"8","q":4,"p":19500,"w":35000},{"s":"C002","t":"10","q":16,"p":19500,"w":35000},{"s":"C003","t":"12","q":5,"p":19500,"w":35000}]},{"n":"Camiseta titular adulto","sp":"hockey","i":"camiseta","c":"Camisetas","tj":23000,"v":[{"s":"C004","t":"XS","q":3,"p":21000,"w":38000},{"s":"C006","t":"M","q":11,"p":21000,"w":38000},{"s":"C007","t":"L","q":9,"p":21000,"w":38000}]},{"n":"Camiseta suplente","sp":"hockey","i":"camiseta2","c":"Camisetas","tj":23000,"v":[{"s":"C022","t":"L","q":7,"p":21000,"w":38000},{"s":"C024","t":"XXL","q":5,"p":21000,"w":38000}]},{"n":"Camiseta arquera","sp":"hockey","i":"camiseta3","c":"Camisetas","tj":25000,"v":[{"s":"C035","t":"XL","q":3,"p":23000,"w":40000}]},{"n":"Pollera de juego nena","sp":"hockey","i":"pollera","c":"Polleras","tj":24500,"v":[{"s":"C010","t":"8","q":2,"p":23000,"w":34000},{"s":"C011","t":"10","q":17,"p":23000,"w":34000},{"s":"C012","t":"12","q":6,"p":23000,"w":34000}]},{"n":"Pollera de juego adulto","sp":"hockey","i":"pollera","c":"Polleras","tj":26000,"v":[{"s":"C014","t":"S","q":2,"p":24000,"w":37000},{"s":"C015","t":"M","q":5,"p":24000,"w":37000},{"s":"C016","t":"L","q":3,"p":24000,"w":37000},{"s":"C017","t":"XL","q":3,"p":24000,"w":37000}]},{"n":"Medias titulares celestes","sp":"hockey","i":"media","c":"Medias","tj":9500,"v":[{"s":"C025","t":"T2","q":12,"p":8500,"w":13000}]},{"n":"Medias suplentes blancas","sp":"hockey","i":"media","c":"Medias","tj":9500,"v":[{"s":"C029","t":"T3","q":21,"p":8500,"w":13000}]},{"n":"Musculosa de entrenamiento","sp":"hockey","i":"musculosa","c":"Entrenamiento","tj":21000,"v":[{"s":"C058","t":"XS","q":1,"p":19000,"w":32000},{"s":"C060","t":"M","q":4,"p":19000,"w":32000},{"s":"C061","t":"L","q":12,"p":19000,"w":32000},{"s":"C062","t":"XL","q":4,"p":19000,"w":32000}]},{"n":"Camperón","sp":"hockey","i":"camperon","c":"Abrigo","tj":100000,"v":[{"s":"C055","t":"XL","q":1,"p":90000,"w":140000},{"s":"C056","t":"XXL","q":1,"p":90000,"w":140000}]},{"n":"Palero chico","sp":"hockey","i":"palero","c":"Paleros","tj":62000,"v":[{"s":"C037","t":"Único","q":2,"p":55800,"w":90000}]},{"n":"Palero grande","sp":"hockey","i":"palero","c":"Paleros","tj":100000,"v":[{"s":"C038","t":"Único","q":1,"p":90000,"w":160000}]}];
+const DATA = [{"n":"Camiseta de juego titular","sp":"rugby","c":"Camisetas","i":"camiseta","v":[{"s":"G024","t":"4","q":11,"p":45000,"tj":50000},{"s":"G025","t":"6","q":12,"p":45000,"tj":50000},{"s":"G026","t":"8","q":8,"p":45000,"tj":50000},{"s":"G027","t":"10","q":10,"p":45000,"tj":50000},{"s":"G028","t":"12","q":6,"p":45000,"tj":50000},{"s":"G029","t":"14","q":4,"p":45000,"tj":50000},{"s":"G030","t":"XS","q":9,"p":45000,"tj":50000},{"s":"G031","t":"S","q":6,"p":45000,"tj":50000},{"s":"G034","t":"XL","q":1,"p":45000,"tj":50000}],"f":"rugby-camiseta-titular.jpg"},{"n":"Pantalón de juego","sp":"rugby","c":"Shorts","i":"short","v":[{"s":"G037","t":"6","q":4,"p":40000,"tj":45000},{"s":"G038","t":"8","q":12,"p":40000,"tj":45000},{"s":"G039","t":"10","q":7,"p":40000,"tj":45000},{"s":"G040","t":"12","q":9,"p":40000,"tj":45000},{"s":"G041","t":"14","q":12,"p":40000,"tj":45000},{"s":"G042","t":"XS","q":11,"p":40000,"tj":45000},{"s":"G043","t":"S","q":7,"p":40000,"tj":45000},{"s":"G044","t":"M","q":3,"p":40000,"tj":45000},{"s":"G045","t":"L","q":12,"p":40000,"tj":45000},{"s":"G046","t":"XL","q":11,"p":40000,"tj":45000}],"f":"rugby-pantalon-juego.jpg"},{"n":"Short blanco","sp":"rugby","c":"Shorts","i":"short","v":[{"s":"G068","t":"6","q":1,"p":40000,"tj":45000},{"s":"G069","t":"8","q":4,"p":40000,"tj":45000},{"s":"G070","t":"10","q":2,"p":40000,"tj":45000},{"s":"G071","t":"12","q":1,"p":40000,"tj":45000},{"s":"G072","t":"14","q":1,"p":40000,"tj":45000}]},{"n":"Medias de juego azules","sp":"rugby","c":"Medias","i":"media","v":[{"s":"G080","t":"T3","q":15,"p":12000,"tj":15000},{"s":"G081","t":"T4","q":6,"p":12000,"tj":15000}]},{"n":"Medias de juego varios colores","sp":"rugby","c":"Medias","i":"media","v":[{"s":"G015","t":"Único","q":4,"p":12000,"tj":15000}]},{"n":"Buzo canguro logo bordado","sp":"rugby","c":"Abrigo","i":"buzo","v":[{"s":"G055","t":"S","q":1,"p":40000,"tj":50000},{"s":"G058","t":"XL","q":3,"p":40000,"tj":50000},{"s":"G059","t":"XXL","q":2,"p":40000,"tj":50000},{"s":"G060","t":"3XL","q":4,"p":40000,"tj":50000}]},{"n":"Buzo azul con capucha","sp":"rugby","c":"Abrigo","i":"buzo","v":[{"s":"G061","t":"XS","q":1,"p":40000,"tj":50000},{"s":"G062","t":"S","q":1,"p":40000,"tj":50000},{"s":"G066","t":"XXL","q":1,"p":40000,"tj":50000},{"s":"G067","t":"3XL","q":1,"p":40000,"tj":50000}],"f":"rugby-buzo-capucha.jpg"},{"n":"Campera azul","sp":"rugby","c":"Abrigo","i":"campera","v":[{"s":"G073","t":"XS","q":2,"p":110000,"tj":120000},{"s":"G074","t":"S","q":1,"p":110000,"tj":120000},{"s":"G075","t":"M","q":1,"p":110000,"tj":120000}],"f":"rugby-campera-azul.jpg","f2":"rugby-campera-azul-espalda.jpg"},{"n":"Polo azul oscuro","sp":"rugby","c":"Polos","i":"polo","v":[{"s":"G089","t":"3XL","q":1,"p":55000,"tj":60000}],"f":"rugby-polo-azul.jpg"},{"n":"Polo hinchada mitad celeste/blanca","sp":"rugby","c":"Polos","i":"polo2","v":[{"s":"G090","t":"4","q":3,"p":20000,"tj":20000},{"s":"G091","t":"6","q":5,"p":20000,"tj":20000},{"s":"G097","t":"XXL","q":3,"p":20000,"tj":20000},{"s":"G098","t":"3XL","q":5,"p":20000,"tj":20000}]},{"n":"Jogging","sp":"rugby","c":"Entrenamiento","i":"camiseta","v":[{"s":"G099","t":"6","q":6,"p":12000,"tj":10000}],"f":"rugby-jogging.jpg"},{"n":"Calza deportiva","sp":"rugby","c":"Entrenamiento","i":"calza","v":[{"s":"G100","t":"XS","q":1,"p":30000,"tj":38000},{"s":"G101","t":"S","q":1,"p":30000,"tj":38000},{"s":"G103","t":"L","q":1,"p":30000,"tj":38000},{"s":"G104","t":"XL","q":1,"p":30000,"tj":38000}]},{"n":"Protector bucal Anatomic","sp":"rugby","c":"Protección","i":"bucal","v":[{"s":"G051","t":"Junior","q":47,"p":6000,"tj":10000},{"s":"G052","t":"Senior","q":1,"p":6000,"tj":10000}]},{"n":"Pelota Gilbert réplica N°5","sp":"rugby","c":"Accesorios","i":"pelota","v":[{"s":"G001","t":"Único","q":1,"p":70000,"tj":80000}]},{"n":"Tee Gilbert Telescopic","sp":"rugby","c":"Accesorios","i":"tee","v":[{"s":"G011","t":"Único","q":1,"p":35000,"tj":38000}]},{"n":"Camiseta titular nena","sp":"hockey","c":"Camisetas","i":"camiseta","v":[{"s":"C001","t":"8","q":4,"p":19500,"tj":21500,"w":35000},{"s":"C002","t":"10","q":16,"p":19500,"tj":21500,"w":35000},{"s":"C003","t":"12","q":5,"p":19500,"tj":21500,"w":35000}],"f":"titular.jpg","liq":1},{"n":"Camiseta titular adulto","sp":"hockey","c":"Camisetas","i":"camiseta","v":[{"s":"C004","t":"XS","q":3,"p":21000,"tj":23000,"w":38000},{"s":"C006","t":"M","q":11,"p":21000,"tj":23000,"w":38000},{"s":"C007","t":"L","q":9,"p":21000,"tj":23000,"w":38000}],"f":"titular.jpg","liq":1},{"n":"Camiseta suplente","sp":"hockey","c":"Camisetas","i":"camiseta","v":[{"s":"C022","t":"L","q":7,"p":21000,"tj":23000,"w":38000},{"s":"C024","t":"XXL","q":5,"p":21000,"tj":23000,"w":38000}],"f":"suplente.jpg","liq":1},{"n":"Camiseta arquera","sp":"hockey","c":"Camisetas","i":"camiseta","v":[{"s":"C035","t":"XL","q":3,"p":23000,"tj":25000,"w":40000}],"f":"arquera.jpg","liq":1},{"n":"Pollera de juego nena","sp":"hockey","c":"Polleras","i":"camiseta","v":[{"s":"C010","t":"8","q":2,"p":23000,"tj":24500,"w":34000},{"s":"C011","t":"10","q":17,"p":23000,"tj":24500,"w":34000},{"s":"C012","t":"12","q":6,"p":23000,"tj":24500,"w":34000}],"f":"pollera.jpg","liq":1},{"n":"Pollera de juego adulto","sp":"hockey","c":"Polleras","i":"camiseta","v":[{"s":"C014","t":"S","q":2,"p":24000,"tj":26000,"w":37000},{"s":"C015","t":"M","q":5,"p":24000,"tj":26000,"w":37000},{"s":"C016","t":"L","q":3,"p":24000,"tj":26000,"w":37000},{"s":"C017","t":"XL","q":3,"p":24000,"tj":26000,"w":37000}],"f":"pollera.jpg","liq":1},{"n":"Medias titulares celestes","sp":"hockey","c":"Medias","i":"media","v":[{"s":"C025","t":"T2","q":12,"p":8500,"tj":9500,"w":13000}],"f":"medias-titulares.jpg","liq":1},{"n":"Medias suplentes blancas","sp":"hockey","c":"Medias","i":"media","v":[{"s":"C029","t":"T3","q":21,"p":8500,"tj":9500,"w":13000}],"f":"medias-suplentes.jpg","liq":1},{"n":"Musculosa de entrenamiento","sp":"hockey","c":"Entrenamiento","i":"camiseta","v":[{"s":"C058","t":"XS","q":1,"p":19000,"tj":21000,"w":32000},{"s":"C060","t":"M","q":4,"p":19000,"tj":21000,"w":32000},{"s":"C061","t":"L","q":12,"p":19000,"tj":21000,"w":32000},{"s":"C062","t":"XL","q":4,"p":19000,"tj":21000,"w":32000}],"f":"musculosa.jpg","liq":1},{"n":"Camperón","sp":"hockey","c":"Abrigo","i":"camiseta","v":[{"s":"C055","t":"XL","q":1,"p":90000,"tj":100000,"w":140000},{"s":"C056","t":"XXL","q":1,"p":90000,"tj":100000,"w":140000}],"f":"camperon.jpg","liq":1},{"n":"Palero chico","sp":"hockey","c":"Paleros","i":"camiseta","v":[{"s":"C037","t":"Único","q":2,"p":55800,"tj":62000,"w":90000}],"f":"palero-chico.jpg","liq":1},{"n":"Palero grande","sp":"hockey","c":"Paleros","i":"camiseta","v":[{"s":"C038","t":"Único","q":1,"p":90000,"tj":100000,"w":160000}],"f":"palero-grande.jpg","liq":1},{"n":"Poncho azul adulto","sp":"club","c":"Accesorios","i":"poncho","v":[{"s":"CUS002","t":"Único","q":2,"p":45000,"tj":50000}]},{"n":"Correa","sp":"club","c":"Accesorios","i":"correa","v":[{"s":"CUS003","t":"Beige","q":9,"p":10000,"tj":10000},{"s":"CUS004","t":"Celeste","q":7,"p":10000,"tj":10000}]},{"n":"Llavero Banco","sp":"club","c":"Accesorios","i":"llavero","v":[{"s":"CUS005","t":"Único","q":14,"p":3000,"tj":4000}]},{"n":"Botella","sp":"club","c":"Accesorios","i":"botella","v":[{"s":"CUS006","t":"Único","q":5,"p":25000,"tj":28000}]},{"n":"Cuello azul","sp":"club","c":"Accesorios","i":"cuello","v":[{"s":"CUS007","t":"Único","q":14,"p":8000,"tj":10000}]},{"n":"Bolsa ropa sucia azul","sp":"club","c":"Accesorios","i":"bolso","v":[{"s":"CUS015","t":"Único","q":1,"p":13000,"tj":15000}]},{"n":"Botinero Banco","sp":"club","c":"Accesorios","i":"bolso","v":[{"s":"CUS016","t":"Blanco","q":3,"p":20000,"tj":22000},{"s":"CUS017","t":"Negro","q":1,"p":20000,"tj":22000}]},{"n":"Gorra vintage bordó","sp":"club","c":"Gorras","i":"gorra","v":[{"s":"CUS019","t":"Único","q":1,"p":19000,"tj":22000}]},{"n":"Gorra tracker gabardina verde","sp":"club","c":"Gorras","i":"gorra","v":[{"s":"CUS020","t":"Único","q":1,"p":15000,"tj":17500}]},{"n":"Gorra tracker","sp":"club","c":"Gorras","i":"gorra","v":[{"s":"CUS021","t":"Camuflada","q":6,"p":10000,"tj":11000},{"s":"CUS022","t":"Azul francia","q":5,"p":10000,"tj":11000},{"s":"CUS023","t":"Azul oscuro","q":5,"p":10000,"tj":11000},{"s":"CUS024","t":"Negra","q":3,"p":10000,"tj":11000},{"s":"CUS025","t":"Bordó","q":1,"p":10000,"tj":11000},{"s":"CUS026","t":"Rosa","q":2,"p":10000,"tj":11000},{"s":"CUS027","t":"Beige","q":5,"p":10000,"tj":11000}]},{"n":"Gorra tracker niño","sp":"club","c":"Gorras","i":"gorra","v":[{"s":"CUS028","t":"Azul","q":1,"p":10000,"tj":11000},{"s":"CUS029","t":"Rosa","q":3,"p":10000,"tj":11000}]},{"n":"Piluso gabardina","sp":"club","c":"Gorras","i":"piluso","v":[{"s":"CUS030","t":"Beige","q":6,"p":10000,"tj":12000},{"s":"CUS031","t":"Marrón","q":4,"p":10000,"tj":12000}]},{"n":"Piluso vintage","sp":"club","c":"Gorras","i":"piluso","v":[{"s":"CUS033","t":"Negro","q":1,"p":19000,"tj":22000},{"s":"CUS034","t":"Beige","q":2,"p":19000,"tj":22000}]},{"n":"Gorro australiano","sp":"club","c":"Gorras","i":"piluso","v":[{"s":"CUS035","t":"Blanco","q":1,"p":19000,"tj":22000},{"s":"CUS036","t":"Negro","q":1,"p":19000,"tj":22000}]},{"n":"Tote reversible","sp":"club","c":"Accesorios","i":"tote","v":[{"s":"CUS037","t":"Único","q":2,"p":36000,"tj":41500}]},{"n":"Termo mate con bolsa","sp":"club","c":"Accesorios","i":"termo","v":[{"s":"CUS038","t":"Único","q":1,"p":40000,"tj":45000}]},{"n":"Termo mate blanco","sp":"club","c":"Accesorios","i":"termo","v":[{"s":"CUS039","t":"Único","q":1,"p":36000,"tj":40000}]},{"n":"Taza enlozada","sp":"club","c":"Accesorios","i":"termo","v":[{"s":"CUS040","t":"Único","q":4,"p":14000,"tj":16500}]}];
 const $=s=>document.querySelector(s);
 const fmt=n=>"$"+n.toLocaleString("es-AR");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -240,26 +268,34 @@ bolso:p=>`<path d="M30 40 Q30 20 44 20 M90 40 Q90 20 76 20" stroke="${C.nav}" st
 tote:()=>`<path d="M42 36 Q42 12 60 12 Q78 12 78 36" stroke="${C.nav}" stroke-width="4" fill="none"/><path d="M26 36 H94 L90 108 H30 Z" fill="${C.be}" stroke="${C.nav}" stroke-width="3" stroke-linejoin="round"/><rect x="44" y="64" width="32" height="26" fill="${C.cel}"/>`,
 termo:p=>`<rect x="46" y="4" width="28" height="12" rx="3" fill="#9aa5b1"/><rect x="40" y="16" width="40" height="94" rx="10" fill="${p.n.includes("blanco")?C.w:C.nav}" stroke="${C.nav}" stroke-width="3"/><rect x="40" y="40" width="40" height="8" fill="${C.cel}"/>`
 };
-const PHOTO={"Camiseta titular nena":"titular","Camiseta titular adulto":"titular","Camiseta suplente":"suplente","Camiseta arquera":"arquera","Pollera de juego nena":"pollera","Pollera de juego adulto":"pollera","Medias titulares celestes":"medias-titulares","Medias suplentes blancas":"medias-suplentes","Musculosa de entrenamiento":"musculosa","Campera deportiva":"campera","Camperón":"camperon","Palero chico":"palero-chico","Palero grande":"palero-grande"};
-const svg=p=>PHOTO[p.n]?`<img src="./${PHOTO[p.n]}.jpg" alt="${esc(p.n)}" loading="lazy">`:`<svg viewBox="0 0 120 120" aria-hidden="true">${(ICON[p.i]||ICON.camiseta)(p)}</svg>`;
+const svg=p=>p.f?`<img src="./${p._alt&&p.f2?p.f2:p.f}" alt="${esc(p.n)}" loading="lazy">`+(p.f2?`<button class="alt">${p._alt?"Ver frente":"Ver espalda"}</button>`:""):`<svg viewBox="0 0 120 120" aria-hidden="true">${(ICON[p.i]||ICON.camiseta)(p)}</svg>`;
 
 let store=null;try{store=window.localStorage}catch(e){}
 let cart=[];try{cart=JSON.parse(store?.getItem("bshop-cart")||"[]")}catch(e){cart=[]}
 const save=()=>{try{store?.setItem("bshop-cart",JSON.stringify(cart));store?.setItem("bshop-nm",$("#nm").value);store?.setItem("bshop-tel",$("#tel").value);store?.setItem("bshop-em",$("#em").value)}catch(e){}};
 const nuevoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);let CLIENT_ID=nuevoId();
-const bySku={};DATA.forEach((p,i)=>{p.v.forEach(v=>{if(!v.tj)v.tj=p.tj});p.id=i;p._sel=p.v.length===1?p.v[0].t:null;p._q=1;p.v.forEach(v=>bySku[v.s]={p,v})});
+const bySku={};DATA.forEach((p,i)=>{p.v.forEach(v=>{if(!v.tj)v.tj=v.p;v.p0=v.p});p.id=i;p._sel=p.v.length===1?p.v[0].t:null;p._q=1;p.v.forEach(v=>bySku[v.s]={p,v})});
 cart=cart.filter(c=>bySku[c.s]).map(c=>({s:c.s,q:Math.min(c.q,bySku[c.s].v.q)}));
 
-const FILTERS=["Todo","Nena","Camisetas","Polleras","Medias","Entrenamiento","Abrigo","Paleros"];
-let flt="Todo",q="";
-$("#chips").innerHTML=FILTERS.map(f=>`<button class="chip" aria-pressed="${f===flt}" data-f="${esc(f)}">${esc(f)}</button>`).join("");
+const FILTERS=[["todo","Todo"],["rugby","Rugby"],["hockey","Hockey · Liquidación"],["club","Club y regalos"]];
+let flt="todo",cat="",q="";
+$("#chips").innerHTML=FILTERS.map(([k,l])=>`<button class="chip" aria-pressed="${k===flt}" data-f="${k}">${esc(l)}</button>`).join("");
+const ORDEN_CAT=["Camisetas","Shorts","Polleras","Medias","Polos","Abrigo","Entrenamiento","Paleros","Protección","Gorras","Accesorios"];
+function llenarCats(){const cs=[...new Set(DATA.filter(p=>p.v.some(v=>v.q>0)).map(p=>p.c))].sort((a,b)=>ORDEN_CAT.indexOf(a)-ORDEN_CAT.indexOf(b));
+  $("#cat").innerHTML=`<option value="">Categorías</option>`+cs.map(c=>`<option${c===cat?" selected":""}>${esc(c)}</option>`).join("")}
+llenarCats();
+function canon(t){t=t.toLowerCase();const m=[["pollera","Polleras"],["media","Medias"],["short","Shorts"],["pantal","Shorts"],["polo","Polos"],["chomba","Polos"],["buzo","Abrigo"],["camper","Abrigo"],["campera","Abrigo"],["calza","Entrenamiento"],["jogging","Entrenamiento"],["musculosa","Entrenamiento"],["palero","Paleros"],["protec","Protección"],["bucal","Protección"],["gorr","Gorras"],["piluso","Gorras"],["camiseta","Camisetas"],["remera","Camisetas"]];
+  for(const [k,v] of m)if(t.includes(k))return v;return "Accesorios"}
+function icono(n){const t=n.toLowerCase();const m=[["media","media"],["short","short"],["pantal","short"],["remera","camiseta"],["camiseta","camiseta"],["polo","polo"],["buzo","buzo"],["campera","campera"],["calza","calza"],["gorr","gorra"],["termo","termo"],["taza","termo"],["botella","botella"],["llavero","llavero"],["pelota","pelota"]];
+  for(const [k,v] of m)if(t.includes(k))return v;return "bolso"}
+function setSport(k){flt=k;document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.f===k));render()}
 const inCart=s=>(cart.find(c=>c.s===s)||{q:0}).q;
 const sel=p=>p.v.find(v=>v.t===p._sel);
 
 function card(p){
   const v=sel(p), lo=Math.min(...p.v.map(x=>x.p)), hi=Math.max(...p.v.map(x=>x.p));
-  const price=v?v.p:lo, was=v?v.w:Math.min(...p.v.map(x=>x.w));
-  const pct=Math.round((1-price/was)*100);
+  const price=v?v.p:lo, wm=Math.min(...p.v.map(x=>x.w||Infinity)), was=(v?v.w:(isFinite(wm)?wm:0))||0;
+  const pct=was>price?Math.round((1-price/was)*100):0;
   const avail=v?v.q-inCart(v.s):0;
   const left=!v?(p.v.length>1?"Elegí talle o variante":""):avail<=0?"Ya tenés todo el stock en tu pedido":avail<=3?(avail===1?"Última unidad":`Últimas ${avail} unidades`):`${avail} disponibles`;
   return `<article class="card" data-id="${p.id}">
@@ -275,7 +311,7 @@ function card(p){
 let LIVE_AT="";
 function render(){
   const t=q.trim().toLowerCase();
-  const list=DATA.filter(p=>p.v.length&&(flt==="Todo"||(flt==="Nena"&&p.n.includes("nena"))||p.c===flt)&&(!t||(p.n+" "+p.v.map(v=>v.t).join(" ")).toLowerCase().includes(t)));
+  const list=DATA.filter(p=>p.v.length&&(flt==="todo"||p.sp===flt)&&(!cat||p.c===cat)&&(!t||(p.n+" "+p.v.map(v=>v.t).join(" ")).toLowerCase().includes(t)));
   $("#grid").innerHTML=list.length?list.map(card).join(""):`<p class="empty">No encontramos productos con ese filtro.</p>`;
   const u=list.reduce((a,p)=>a+p.v.reduce((b,v)=>b+v.q,0),0);
   $("#shown").textContent=`${list.length} productos · ${u} unidades`+(LIVE_AT?` · stock al ${LIVE_AT}`:"");
@@ -326,12 +362,14 @@ async function comprar(){
   $("#form").hidden=true;$("#done").hidden=false;$("#items").hidden=true;
   cart=[];CLIENT_ID=nuevoId();save();renderCart();cargarStock();
 }
-$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;flt=b.dataset.f;document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));render()});
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;setSport(b.dataset.f)});
+$("#cat").addEventListener("change",e=>{cat=e.target.value;render()});
 $("#q").addEventListener("input",e=>{q=e.target.value;render()});
 $("#grid").addEventListener("click",e=>{
   const el=e.target.closest(".card");if(!el)return;const p=DATA[+el.dataset.id];
-  const sz=e.target.closest(".sz"),qb=e.target.closest("[data-a]"),add=e.target.closest(".add");
-  if(sz){p._sel=sz.dataset.t;p._q=1}
+  const sz=e.target.closest(".sz"),qb=e.target.closest("[data-a]"),add=e.target.closest(".add"),alt=e.target.closest(".alt");
+  if(alt){p._alt=!p._alt}
+  else if(sz){p._sel=sz.dataset.t;p._q=1}
   else if(qb){const v=sel(p),max=v?Math.max(1,v.q-inCart(v.s)):9;p._q=Math.min(max,Math.max(1,p._q+(qb.dataset.a==="+"?1:-1)))}
   else if(add){const v=sel(p);if(!v)return;const room=v.q-inCart(v.s);const k=Math.min(room,p._q);if(k<=0)return;const c=cart.find(c=>c.s===v.s);c?c.q+=k:cart.push({s:v.s,q:k});p._q=1;renderCart();add.textContent="Agregado ✓"}
   else return;
@@ -353,6 +391,13 @@ function applyLive(r){
   if(!r||!r.ok||!Array.isArray(r.productos))return;
   const cat={};r.productos.forEach(x=>cat[x.cod]=x);
   LIVE_AT=String(r.actualizado||"").slice(11,16);
+  // La planilla manda: lo que tiene stock y precio en la planilla y no está en DATA se agrega solo.
+  r.productos.forEach(x=>{
+    if(bySku[x.cod]||!(x.stock>0)||!(x.precioEfectivo>0))return;
+    const n=String(x.articulo||x.cod).replace(/\s+/g," ").trim(),d=String(x.deporte||"").toLowerCase();
+    const p={n,sp:d==="rugby"||d==="hockey"?d:"club",c:canon(x.categoria+" "+n),i:icono(n),v:[{s:x.cod,t:"Único",q:0,p:x.precioEfectivo,tj:x.precioTarjeta||x.precioEfectivo}],id:DATA.length,_q:1};
+    p._sel="Único";p.v[0].p0=p.v[0].p;DATA.push(p);bySku[x.cod]={p,v:p.v[0]};
+  });
   DATA.forEach(p=>{
     p.v.forEach(v=>{const x=cat[v.s];v.q=x?Math.max(0,Math.floor(x.stock)):0;
       if(USE_SHEET_PRICES&&x&&x.precioEfectivo>0){v.p=x.precioEfectivo;if(x.precioTarjeta>0)v.tj=x.precioTarjeta}});
@@ -360,11 +405,22 @@ function applyLive(r){
     if(!p.v.find(v=>v.t===p._sel))p._sel=p.v.length===1?p.v[0].t:null;
   });
   cart=cart.map(c=>({s:c.s,q:Math.min(c.q,bySku[c.s].v.q)})).filter(c=>c.q>0);save();
-  render();renderCart();
+  llenarCats();render();renderCart();
 }
 function cargarStock(){if(!API_URL)return Promise.resolve();const ctl=new AbortController();setTimeout(()=>ctl.abort(),12000);
   return fetch(API_URL+"?action=catalogo",{signal:ctl.signal}).then(r=>r.json()).then(applyLive).catch(()=>{});}
 cargarStock();
+{const sl=[...document.querySelectorAll(".slide")],dots=[...document.querySelectorAll(".dots button")],hero=$(".hero");let cur=0,tm=null;
+ const go=i=>{cur=(i+sl.length)%sl.length;sl.forEach((x,k)=>{x.classList.toggle("on",k===cur);x.setAttribute("aria-hidden",k!==cur);x.inert=k!==cur});dots.forEach((d,k)=>d.setAttribute("aria-current",k===cur))};
+ const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const play=()=>{if(!still&&!tm)tm=setInterval(()=>go(cur+1),7000)},stop=()=>{clearInterval(tm);tm=null};
+ dots.forEach((d,k)=>d.addEventListener("click",()=>{go(k);stop();play()}));
+ $(".hnav.prev").addEventListener("click",()=>{go(cur-1);stop();play()});$(".hnav.next").addEventListener("click",()=>{go(cur+1);stop();play()});
+ hero.addEventListener("mouseenter",stop);hero.addEventListener("mouseleave",play);hero.addEventListener("focusin",stop);hero.addEventListener("focusout",play);
+ let x0=null;hero.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
+ hero.addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40){go(cur+(dx<0?1:-1));stop();play()}});
+ document.querySelectorAll(".cta[data-go]").forEach(b=>b.addEventListener("click",()=>{setSport(b.dataset.go);cat="";$("#cat").value="";$(".bar").scrollIntoView({behavior:still?"auto":"smooth"})}));
+ go(0);play();}
 if(!API_URL||!CHECKOUT_ON){$("#buy").hidden=true;$("#wa").hidden=false}
 }
 </script>
