@@ -79,6 +79,7 @@ function webCatalogo_() {
     ok: true,
     actualizado: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm:ss"),
     productos: productos,
+    retiros: retirosDisponibles_().map(function (r) { return { id: r.id, label: r.label }; }),
   };
   const txt = JSON.stringify(out);
   if (txt.length < 90000) cache.put(WEB_CACHE_KEY, txt, WEB_CACHE_SEG);

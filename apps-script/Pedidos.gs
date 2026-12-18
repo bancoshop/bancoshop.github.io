@@ -4,14 +4,12 @@
  * Archivo nuevo del proyecto. No modifica funciones existentes: para grabar ventas
  * usa registrarVenta() y para anular, anularVenta(), las mismas que usa el local.
  *
- * Flujo:
- *   Transferencia: ESPERANDO_PAGO -> (shop confirma) PAGADO -> LISTO -> ENTREGADO
- *   Efectivo:      RESERVADO -> LISTO -> (shop cobra) ENTREGADO
- *   Cualquiera sin venta grabada vence a los PLAZO_RETIRO_DIAS -> VENCIDO (libera stock)
+ * Flujo (por ahora se paga al retirar):
+ *   Efectivo o Tarjeta: RESERVADO -> (shop marca listo, se avisa por mail) LISTO -> (shop cobra) ENTREGADO
+ *   Sin retirar: vence al terminar el día de retiro elegido -> VENCIDO (libera stock)
  *
- * La venta entra en la hoja Ventas:
- *   Transferencia: al confirmar el pago, como 'Tarjeta' (mismo precio), origen 'ecommerce transferencia'.
- *   Efectivo: al entregar, como 'Efectivo', origen 'ecommerce efectivo'.
+ * La venta entra en la hoja Ventas al entregar, como 'Efectivo' o 'Tarjeta',
+ * origen 'ecommerce efectivo' o 'ecommerce tarjeta'.
  * Mientras no hay venta grabada, las unidades quedan reservadas: la web muestra stock - reservado.
  *
  * Propiedades del script (Configuración del proyecto > Propiedades del script):
@@ -32,11 +30,27 @@ const PED_NCOLS = 14;
 const PED_HEADERS = ['Pedido', 'Fecha', 'Estado', 'Pago', 'Nombre', 'Teléfono', 'Email', 'Retiro',
   'Detalle', 'Items (no editar)', 'Total', 'Vence', 'VentaID', 'Historial'];
 
-const PLAZO_RETIRO_DIAS = 3;
 const MAX_UNIDADES_PEDIDO = 20;
-const MAX_UNIDADES_EFECTIVO = 5;
-const PAGOS_WEB = { Transferencia: 'Tarjeta', Efectivo: 'Efectivo' }; // pago web -> método en Ventas (define el precio)
-const RETIROS = ['Shop', 'Administración'];
+const PAGOS_WEB = { Efectivo: 'Efectivo', Tarjeta: 'Tarjeta', Transferencia: 'Tarjeta' }; // pago web -> método en Ventas (define el precio)
+const PAGOS_OFRECIDOS = ['Efectivo', 'Tarjeta']; // por ahora se paga al retirar
+
+// Fechas de retiro. Para sumar o sacar fechas, editar esta lista (mes de 1 a 12, horas de 0 a 23).
+// Una fecha se ofrece en la web hasta la hora de inicio del retiro.
+const RETIROS_WEB = [
+  { id: 'R-1912', label: 'Sábado 19/12 de 18 a 20 hs · Boutique del club', anio: 2026, mes: 12, dia: 19, desde: 18, hasta: 20 },
+  { id: 'R-2312', label: 'Miércoles 23/12 de 12 a 21 hs · Administración del club', anio: 2026, mes: 12, dia: 23, desde: 12, hasta: 21 },
+  { id: 'R-3012', label: 'Miércoles 30/12 de 12 a 21 hs · Administración del club', anio: 2026, mes: 12, dia: 30, desde: 12, hasta: 21 },
+];
+
+function retirosDisponibles_() {
+  const ahora = Date.now();
+  return RETIROS_WEB.filter(function (r) { return new Date(r.anio, r.mes - 1, r.dia, r.desde).getTime() > ahora; });
+}
+
+/** El pedido queda reservado hasta el final del día de retiro. */
+function venceRetiro_(r) {
+  return new Date(r.anio, r.mes - 1, r.dia, 23, 59);
+}
 
 const EST = {
   ESPERANDO_PAGO: 'Esperando transferencia',
@@ -159,13 +173,14 @@ function crearPedido_(d) {
   const nombre = String(d.nombre || '').trim().slice(0, 80);
   const telefono = String(d.telefono || '').replace(/[^\d+]/g, '').slice(0, 20);
   const email = String(d.email || '').trim().slice(0, 100);
-  const retiro = RETIROS.indexOf(d.retiro) !== -1 ? d.retiro : '';
+  const slot = retirosDisponibles_().filter(function (r) { return r.id === d.retiro; })[0];
+  const retiro = slot ? slot.label : '';
   const pago = d.pago;
   if (nombre.length < 3) return { ok: false, error: 'Completá tu nombre y apellido.' };
   if (telefono.replace(/\D/g, '').length < 8) return { ok: false, error: 'Completá un teléfono válido.' };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: 'Completá un mail válido para recibir la confirmación.' };
-  if (!retiro) return { ok: false, error: 'Elegí dónde retirás.' };
-  if (!PAGOS_WEB[pago]) return { ok: false, error: 'Elegí cómo pagás.' };
+  if (!retiro) return { ok: false, error: 'Elegí una fecha de retiro disponible.' };
+  if (PAGOS_OFRECIDOS.indexOf(pago) === -1) return { ok: false, error: 'Elegí cómo vas a pagar: efectivo o tarjeta.' };
 
   const agrupado = {};
   (Array.isArray(d.items) ? d.items : []).forEach(function (it) {
@@ -177,9 +192,6 @@ function crearPedido_(d) {
   if (!cods.length) return { ok: false, error: 'El pedido está vacío.' };
   const unidades = cods.reduce(function (a, c) { return a + agrupado[c]; }, 0);
   if (unidades > MAX_UNIDADES_PEDIDO) return { ok: false, error: 'Máximo ' + MAX_UNIDADES_PEDIDO + ' unidades por pedido.' };
-  if (pago === 'Efectivo' && unidades > MAX_UNIDADES_EFECTIVO) {
-    return { ok: false, error: 'Pagando en efectivo se pueden reservar hasta ' + MAX_UNIDADES_EFECTIVO + ' unidades. Para más, elegí transferencia.' };
-  }
 
   const cache = CacheService.getScriptCache();
   const clientKey = d.clientId ? 'ped_cli_' + String(d.clientId).slice(0, 40) : '';
@@ -220,11 +232,11 @@ function crearPedido_(d) {
       let id;
       do { id = 'W-' + Math.random().toString(36).slice(2, 6).toUpperCase(); } while (existentes[id] || id.length < 6);
       const ahora = new Date();
-      const vence = new Date(ahora.getTime() + PLAZO_RETIRO_DIAS * 864e5);
+      const vence = venceRetiro_(slot);
       const detalle = lineas.map(function (l) {
         return l.cantidad + ' x ' + l.articulo + ' (' + l.cod + ') $' + (l.precio * l.cantidad).toLocaleString('es-AR');
       }).join('\n');
-      const estado = pago === 'Transferencia' ? EST.ESPERANDO_PAGO : EST.RESERVADO;
+      const estado = EST.RESERVADO;
       sh.appendRow([id, ahora, estado, pago, nombre, telefono, email, retiro, detalle,
         JSON.stringify(lineas.map(function (l) { return { cod: l.cod, cantidad: l.cantidad, precio: l.precio }; })),
         total, vence, '', sello_('Pedido creado desde la web')]);
@@ -233,8 +245,6 @@ function crearPedido_(d) {
       res = {
         ok: true, pedidoId: id, total: total, pago: pago, retiro: retiro, estado: estado,
         vence: Utilities.formatDate(vence, Session.getScriptTimeZone(), 'dd/MM/yyyy'),
-        datosTransferencia: pago === 'Transferencia'
-          ? (PropertiesService.getScriptProperties().getProperty('DATOS_TRANSFERENCIA') || '') : '',
       };
       avisarShop_(res, nombre, telefono, detalle);
       confirmarCliente_(res, nombre, email, detalle);
@@ -249,30 +259,39 @@ function crearPedido_(d) {
   return res;
 }
 
-function confirmarCliente_(res, nombre, email, detalle) {
+function mailCliente_(email, asunto, cuerpo) {
   const props = PropertiesService.getScriptProperties();
-  if (String(props.getProperty('MAILS_CLIENTE') || '').toUpperCase() !== 'SI') return;
+  if (String(props.getProperty('MAILS_CLIENTE') || '').toUpperCase() !== 'SI' || !email) return false;
   const shop = props.getProperty('MAIL_SHOP') || '';
-  const total = '$' + res.total.toLocaleString('es-AR');
-  const lugar = res.retiro === 'Administración'
-    ? 'en la Administración del club (todos los días de 9 a 21 hs)'
-    : 'en el shop del club (martes y jueves de 18 a 21 hs, sábados de 10 a 17 hs)';
-  let pago;
-  if (res.pago === 'Transferencia') {
-    pago = res.datosTransferencia
-      ? 'Transferí ' + total + ' a:\n' + res.datosTransferencia + '\n\nCuando transfieras, respondé este mail con el comprobante adjunto. Preparamos el pedido cuando verificamos que la transferencia se acreditó.'
-      : 'Te escribimos por WhatsApp con los datos para transferir ' + total + '. Cuando transfieras, respondé este mail con el comprobante adjunto. Preparamos el pedido cuando verificamos que la transferencia se acreditó.';
-  } else {
-    pago = 'Pagás ' + total + ' en efectivo al retirar. Te lo reservamos hasta el ' + res.vence + '.';
-  }
-  const cuerpo = 'Hola ' + nombre.split(' ')[0] + ',\n\nRecibimos tu pedido ' + res.pedidoId + '.\n\n' + detalle +
-    '\n\nTotal: ' + total + '\n\n' + pago + '\n\nRetirás ' + lugar + ' con tu DNI. Te avisamos por WhatsApp cuando esté listo.' +
-    '\n\nBanco Shop\nClub Atlético Banco de la Nación Argentina';
   try {
     const op = { name: 'Banco Shop' };
     if (shop) op.replyTo = shop;
-    MailApp.sendEmail(email, 'Tu pedido ' + res.pedidoId + ' en Banco Shop', cuerpo, op);
-  } catch (e) { /* el pedido queda grabado aunque falle el mail */ }
+    MailApp.sendEmail(email, asunto, cuerpo, op);
+    return true;
+  } catch (e) { return false; } // el pedido sigue igual aunque falle el mail
+}
+
+function textoPago_(pago, total) {
+  return 'Total a pagar al retirar: $' + Number(total).toLocaleString('es-AR') + (pago === 'Tarjeta' ? ' con tarjeta' : ' en efectivo') + '.' +
+    '\nPor ahora el pago se hace al momento de retirar el pedido.';
+}
+
+function confirmarCliente_(res, nombre, email, detalle) {
+  const cuerpo = 'Hola ' + nombre.split(' ')[0] + ',\n\nRecibimos tu pedido ' + res.pedidoId + '.\n\n' + detalle +
+    '\n\n' + textoPago_(res.pago, res.total) +
+    '\n\nRetiro: ' + res.retiro + '. Te lo reservamos hasta ese día. Llevá tu DNI.' +
+    '\nTe avisamos por mail cuando el pedido esté listo para retirar.' +
+    '\n\nBanco Shop\nClub Atlético Banco de la Nación Argentina';
+  mailCliente_(email, 'Tu pedido ' + res.pedidoId + ' en Banco Shop', cuerpo);
+}
+
+/** Mail al comprador cuando el shop marca el pedido como listo. */
+function avisarListo_(p) {
+  const cuerpo = 'Hola ' + p.nombre.split(' ')[0] + ',\n\nTu pedido ' + p.id + ' ya está listo para retirar.\n\n' + p.detalle +
+    '\n\n' + textoPago_(p.pago, p.total) +
+    '\n\nRetiro: ' + p.retiro + '. Club Banco Nación, Fray Luis Beltrán 2760, Grand Bourg. Llevá tu DNI.' +
+    '\n\nBanco Shop\nClub Atlético Banco de la Nación Argentina';
+  return mailCliente_(p.email, 'Tu pedido ' + p.id + ' está listo para retirar', cuerpo);
 }
 
 function avisarShop_(res, nombre, telefono, detalle) {
@@ -281,11 +300,9 @@ function avisarShop_(res, nombre, telefono, detalle) {
   try {
     MailApp.sendEmail(to, 'Pedido web ' + res.pedidoId + ' · ' + res.pago + ' · $' + res.total.toLocaleString('es-AR'),
       'Pedido ' + res.pedidoId + '\nEstado: ' + res.estado + '\nCliente: ' + nombre + ' · ' + telefono +
-      '\nRetira en: ' + res.retiro + '\nVence: ' + res.vence + '\n\n' + detalle +
-      '\n\nTotal: $' + res.total.toLocaleString('es-AR') +
-      (res.pago === 'Transferencia'
-        ? '\n\nEl cliente va a responder el mail de confirmación con el comprobante. Antes de tocar "Confirmar transferencia" en el panel, verificá que la plata esté acreditada en la cuenta: el comprobante solo no alcanza.'
-        : ''), { name: 'Banco Shop web' });
+      '\nRetira: ' + res.retiro + '\n\n' + detalle +
+      '\n\nTotal a cobrar al retirar (' + res.pago.toLowerCase() + '): $' + res.total.toLocaleString('es-AR') +
+      '\n\nCuando esté preparado, marcalo "Listo" en el panel: al comprador le llega un mail para que lo retire.', { name: 'Banco Shop web' });
   } catch (e) { /* el pedido queda grabado aunque falle el mail */ }
 }
 
@@ -348,6 +365,7 @@ function accionPedido(pin, id, accion, usuario) {
   if (!usuario) throw new Error('Completá tu nombre arriba antes de operar.');
   let p = buscarPedido_(id);
   let aviso = '';
+  let info = '';
 
   if (accion === 'pago') {
     if (p.pago !== 'Transferencia' || p.estado !== EST.ESPERANDO_PAGO) throw new Error('Este pedido no está esperando una transferencia.');
@@ -357,14 +375,17 @@ function accionPedido(pin, id, accion, usuario) {
     if (r.total !== p.total) aviso = 'Ojo: el precio cambió desde que se hizo el pedido. Se grabó $' + r.total.toLocaleString('es-AR') + '.';
   } else if (accion === 'listo') {
     if ([EST.PAGADO, EST.RESERVADO].indexOf(p.estado) === -1) throw new Error('Solo se puede marcar listo un pedido pagado o reservado.');
-    actualizarPedido_(p, { estado: EST.LISTO }, 'Marcado listo para retirar', usuario);
+    const mandado = avisarListo_(p);
+    actualizarPedido_(p, { estado: EST.LISTO }, 'Marcado listo para retirar' + (mandado ? '; mail enviado al comprador' : ''), usuario);
+    if (mandado) info = 'Listo. Le mandamos un mail a ' + p.email + ' avisando que puede retirarlo.';
+    else aviso = 'Quedó listo, pero no se pudo mandar el mail al comprador. Avisale por WhatsApp.';
   } else if (accion === 'entregado') {
     if ([EST.PAGADO, EST.RESERVADO, EST.LISTO].indexOf(p.estado) === -1) throw new Error('Este pedido no se puede entregar.');
     if (!p.ventaId) {
-      if (p.pago !== 'Efectivo') throw new Error('Falta confirmar el pago antes de entregar.');
+      if (p.pago === 'Transferencia') throw new Error('Falta confirmar el pago antes de entregar.');
       const r = grabarVentaPedido_(p, usuario);
       p = buscarPedido_(id);
-      actualizarPedido_(p, { estado: EST.ENTREGADO, ventaId: r.ventaId }, 'Entregado y cobrado en efectivo $' + r.total.toLocaleString('es-AR'), usuario);
+      actualizarPedido_(p, { estado: EST.ENTREGADO, ventaId: r.ventaId }, 'Entregado y cobrado (' + p.pago.toLowerCase() + ') $' + r.total.toLocaleString('es-AR'), usuario);
       if (r.total !== p.total) aviso = 'Ojo: el precio cambió desde que se hizo el pedido. Cobrá $' + r.total.toLocaleString('es-AR') + '.';
     } else {
       actualizarPedido_(p, { estado: EST.ENTREGADO }, 'Entregado', usuario);
@@ -380,5 +401,5 @@ function accionPedido(pin, id, accion, usuario) {
     throw new Error('Acción desconocida.');
   }
   limpiarCacheCatalogo_();
-  return { ok: true, aviso: aviso };
+  return { ok: true, aviso: aviso, info: info };
 }

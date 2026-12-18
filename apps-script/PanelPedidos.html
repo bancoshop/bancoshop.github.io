@@ -64,9 +64,8 @@ function wa(p){
   var tel=String(p.telefono).replace(/\D/g,"");
   if(tel.indexOf("0")===0)tel=tel.slice(1);
   if(tel.indexOf("54")!==0)tel="549"+tel;
-  var lugar=p.retiro==="Administración"?"en Administración del club (todos los días 9 a 21)":"en el shop del club (mar y jue 18 a 21, sáb 10 a 17)";
-  var cobro=p.pago==="Efectivo"?" Total a pagar en efectivo: "+fmt(p.total)+".":"";
-  var t="Hola "+p.nombre.split(" ")[0]+"! Tu pedido "+p.id+" de Banco Shop está listo. Podés retirarlo "+lugar+" con tu DNI."+cobro;
+  var cobro=p.ventaId?"":" Total a pagar al retirar ("+String(p.pago).toLowerCase()+"): "+fmt(p.total)+".";
+  var t="Hola "+p.nombre.split(" ")[0]+"! Tu pedido "+p.id+" de Banco Shop está listo. Retiro: "+p.retiro+". Llevá tu DNI."+cobro;
   return "https://wa.me/"+tel+"?text="+encodeURIComponent(t);
 }
 function boton(clase,accion,texto){return '<button class="'+clase+'" data-a="'+accion+'">'+texto+'<\/button>'}
@@ -81,7 +80,7 @@ function botones(p){
 }
 function tarjeta(p){
   var meta=esc(p.fecha)+" · "+esc(p.pago)+" · retira en "+esc(p.retiro)+" · tel "+esc(p.telefono)+(p.email?" · "+esc(p.email):"")+(p.ventaId?"":(p.vence?" · vence "+esc(p.vence):""));
-  var tot="Total "+fmt(p.total)+(p.pago==="Efectivo"&&!p.ventaId?" · a cobrar en efectivo":"");
+  var tot="Total "+fmt(p.total)+(!p.ventaId&&p.pago!=="Transferencia"?" · a cobrar al retirar ("+String(p.pago).toLowerCase()+")":"");
   return '<div class="box ped" data-id="'+esc(p.id)+'">'+
     '<h2><span>'+esc(p.id)+' · '+esc(p.nombre)+'<\/span><span class="est '+(EST_CLASE[p.estado]||"e4")+'">'+esc(p.estado)+'<\/span><\/h2>'+
     '<div class="meta">'+meta+'<\/div>'+
@@ -106,15 +105,15 @@ $("#entrar").addEventListener("click",()=>{
 });
 document.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("click",()=>{todos=b.dataset.t==="1";document.querySelectorAll("[data-t]").forEach(x=>x.setAttribute("aria-pressed",x===b));cargar()}));
 $("#recargar").addEventListener("click",()=>cargar());
-const TEXTO={pago:"¿Confirmás que la transferencia ya está acreditada? Se graba la venta.",listo:"¿Marcar el pedido como listo para retirar?",
+const TEXTO={pago:"¿Confirmás que la transferencia ya está acreditada? Se graba la venta.",listo:"¿Marcar el pedido como listo? Al comprador le llega un mail para que lo retire.",
   entregado:"¿Confirmás la entrega?",cancelar:"¿Cancelar el pedido? Si tenía venta grabada, se anula."};
 $("#lista").addEventListener("click",e=>{
   const b=e.target.closest("button[data-a]");if(!b||ocupado)return;
   const id=b.closest(".ped").dataset.id,a=b.dataset.a;
-  let t=TEXTO[a];if(a==="entregado"&&b.textContent.includes("cobrado"))t="¿Entregaste el pedido y cobraste el efectivo? Se graba la venta.";
+  let t=TEXTO[a];if(a==="entregado"&&b.textContent.includes("cobrado"))t="¿Entregaste el pedido y cobraste? Se graba la venta.";
   if(!confirm(id+": "+t))return;
   ocupado=true;msg("Procesando…","inf");
-  google.script.run.withSuccessHandler(r=>{ocupado=false;msg(r.aviso||"Listo.",r.aviso?"err":"inf");cargar(true)})
+  google.script.run.withSuccessHandler(r=>{ocupado=false;msg(r.aviso||r.info||"Listo.",r.aviso?"err":"inf");cargar(true)})
     .withFailureHandler(err=>{ocupado=false;msg(err.message,"err")})
     .accionPedido(pin,id,a,usr);
 });

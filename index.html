@@ -70,7 +70,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .steps b.n{flex:none;width:32px;height:32px;border-radius:6px;background:var(--sky);color:#fff;display:grid;place-items:center}
 @media(max-width:760px){.nin{grid-template-columns:1fr}}
 </style>
-<div class="notice mono">Rugby, hockey y regalos del club: comprás acá, pagás por transferencia o en efectivo y retirás en el club</div>
+<div class="notice mono">Rugby, hockey y regalos del club: comprás online, retirás en el club y pagás al retirar, en efectivo o con tarjeta</div>
 <div class="top"><div><img src="./escudo.jpg" alt="Escudo Rugby Banco"><span class="logo">BANCO <span>SHOP</span></span></div></div>
 <header class="hero" aria-roledescription="carrusel" aria-label="Novedades">
 <section class="slide liq on" aria-roledescription="diapositiva" aria-label="1 de 2: Liquidación hockey"><div class="lin">
@@ -97,8 +97,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 <div><p><strong style="color:#fff">Cómo comprar.</strong> Talles niños y adultos, sin envío: retirás en el club.</p>
 <ol class="steps">
 <li><b class="n">1</b><span><strong>Armá tu pedido</strong> eligiendo producto, talle y cantidad.</span></li>
-<li><b class="n">2</b><span><strong>Confirmá el pedido</strong> con tus datos y elegí cómo pagás: transferencia o efectivo al retirar.</span></li>
-<li><b class="n">3</b><span><strong>Te avisamos por WhatsApp</strong> cuando está listo. Retirás con tu DNI.</span></li>
+<li><b class="n">2</b><span><strong>Confirmá el pedido</strong> con tus datos, elegí fecha de retiro y cómo vas a pagar: efectivo o tarjeta.</span></li>
+<li><b class="n">3</b><span><strong>Te avisamos por mail</strong> cuando está listo. Retirás con tu DNI y <strong>pagás en el momento</strong>.</span></li>
 </ol></div></div></section>
 
 <style>
@@ -149,7 +149,7 @@ main{max-width:1240px;margin:auto;padding:22px max(5vw,16px) 60px}
 .empty{padding:40px 0;text-align:center;color:var(--mut)}
 </style>
 <main>
-<div class="meta"><span id="shown"></span><span>Precio grande: efectivo al retirar. Liquidación: descuento sobre lista vigente. Stock en vivo.</span></div>
+<div class="meta"><span id="shown"></span><span>Precio grande: efectivo. Se paga al retirar. Liquidación: descuento sobre lista vigente. Stock en vivo.</span></div>
 <div class="grid" id="grid"></div>
 </main>
 
@@ -161,8 +161,8 @@ footer a{color:#fff}
 </style>
 <footer><div class="fw">
 <div><img src="./escudo.jpg" alt="Escudo Rugby Banco" style="width:64px;height:64px;border-radius:50%;object-fit:cover"><h3 style="margin-top:8px">Banco Shop</h3>Club Atlético Banco de la Nación Argentina</div>
-<div><h3>Dónde retirar</h3>Club Banco Nación, Fray Luis Beltrán 2760, Grand Bourg.<br>Shop: martes y jueves 18 a 21 hs, sábados 10 a 17 hs.<br>Administración: todos los días 9 a 21 hs.</div>
-<div><h3>Cómo se paga</h3>Transferencia (precio de lista con tarjeta) o efectivo al retirar. El pedido queda reservado 3 días. Retirás con tu nombre y DNI.</div>
+<div><h3>Dónde y cuándo retirar</h3>Club Banco Nación, Fray Luis Beltrán 2760, Grand Bourg.<br>Sábado 19/12 de 18 a 20 hs en la Boutique.<br>Miércoles 23/12 y miércoles 30/12 de 12 a 21 hs en la Administración.</div>
+<div><h3>Cómo se paga</h3>Por ahora el pago se hace al momento de retirar: efectivo o tarjeta. El pedido queda reservado hasta la fecha de retiro que elegiste. Retirás con tu nombre y DNI.</div>
 <div><h3>Contacto</h3>WhatsApp <a href="https://wa.me/5491154174107" target="_blank" rel="noopener">11 5417-4107</a><br>bnrugbyhockeyshop@gmail.com<br>Instagram <a href="https://www.instagram.com/rugbybanco/">@rugbybanco</a></div>
 </div></footer>
 
@@ -204,15 +204,16 @@ footer a{color:#fff}
 <div class="items" id="items"></div>
 <div class="df">
 <div id="form" class="df0">
-<fieldset class="pago"><legend>Cómo pagás</legend>
-<label class="op"><input type="radio" name="pg" value="Efectivo" checked><span>Efectivo al retirar</span></label>
-<label class="op"><input type="radio" name="pg" value="Transferencia"><span>Transferencia</span></label>
+<fieldset class="pago"><legend>Cómo vas a pagar al retirar</legend>
+<label class="op"><input type="radio" name="pg" value="Efectivo" checked><span>Efectivo</span></label>
+<label class="op"><input type="radio" name="pg" value="Tarjeta"><span>Tarjeta</span></label>
 </fieldset>
+<p class="hint paynote"><b>El pago se hace al momento de retirar el pedido.</b> Ahora solo lo reservás.</p>
 <div class="tot"><span id="totLbl">Total efectivo</span><b class="price" id="total">$0</b></div>
 <label>Nombre y apellido<input id="nm" autocomplete="name" placeholder="Ej: Juan Pérez"></label>
 <label>Celular (para avisarte)<input id="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="Ej: 11 2345-6789"></label>
 <label>Mail (te llega la confirmación)<input id="em" type="email" autocomplete="email" placeholder="tu@mail.com"></label>
-<label>Dónde retirás<select id="ret"><option value="Shop">Shop del club (mar y jue 18 a 21, sáb 10 a 17)</option><option value="Administración">Administración (todos los días 9 a 21)</option></select></label>
+<label>Cuándo y dónde retirás<select id="ret"></select></label>
 <input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
 <button class="buy" id="buy" disabled>Confirmar pedido</button>
 <a class="wa" id="wa" href="#" target="_blank" rel="noopener" aria-disabled="true" hidden>Pedir por WhatsApp</a>
@@ -226,11 +227,15 @@ footer a{color:#fff}
 const WHATSAPP = "5491154174107"; // número del shop, formato internacional sin + ni espacios
 // Stock en vivo desde la planilla (Apps Script). Vacío = usa los datos de abajo.
 const API_URL = "https://script.google.com/macros/s/AKfycbw2poVUzik9fd2FE7DMS8qxW7VI2Rt19S943OuHgg-kxXnm5R8g30D_EuSgz7YYeWIg/exec";
-// false: los precios salen de DATA. true: salen de la planilla (Precio Efectivo = efectivo al retirar, Precio Tarjeta = transferencia).
+// false: los precios salen de DATA. true: salen de la planilla (Precio Efectivo = efectivo al retirar, Precio Tarjeta = tarjeta).
 const USE_SHEET_PRICES = true;
 // true: el pedido se confirma en la web (Apps Script). false: se pide por WhatsApp.
 const CHECKOUT_ON = true;
 const MAIL_SHOP = "bnrugbyhockeyshop@gmail.com";
+// Fechas de retiro (respaldo). Las que valen son las de Pedidos.gs: llegan con el stock.
+const RETIROS_DEF=[{id:"R-1912",label:"Sábado 19/12 de 18 a 20 hs · Boutique del club",desde:"2026-12-19T18:00:00-03:00"},
+  {id:"R-2312",label:"Miércoles 23/12 de 12 a 21 hs · Administración del club",desde:"2026-12-23T12:00:00-03:00"},
+  {id:"R-3012",label:"Miércoles 30/12 de 12 a 21 hs · Administración del club",desde:"2026-12-30T12:00:00-03:00"}];
 const DATA = [{"n":"Camiseta de juego titular","sp":"rugby","c":"Camisetas","i":"camiseta","v":[{"s":"G024","t":"4","q":11,"p":45000,"tj":50000},{"s":"G025","t":"6","q":12,"p":45000,"tj":50000},{"s":"G026","t":"8","q":8,"p":45000,"tj":50000},{"s":"G027","t":"10","q":10,"p":45000,"tj":50000},{"s":"G028","t":"12","q":6,"p":45000,"tj":50000},{"s":"G029","t":"14","q":4,"p":45000,"tj":50000},{"s":"G030","t":"XS","q":9,"p":45000,"tj":50000},{"s":"G031","t":"S","q":6,"p":45000,"tj":50000},{"s":"G034","t":"XL","q":1,"p":45000,"tj":50000}],"f":"rugby-camiseta-titular.jpg"},{"n":"Pantalón de juego","sp":"rugby","c":"Shorts","i":"short","v":[{"s":"G037","t":"6","q":4,"p":40000,"tj":45000},{"s":"G038","t":"8","q":12,"p":40000,"tj":45000},{"s":"G039","t":"10","q":7,"p":40000,"tj":45000},{"s":"G040","t":"12","q":9,"p":40000,"tj":45000},{"s":"G041","t":"14","q":12,"p":40000,"tj":45000},{"s":"G042","t":"XS","q":11,"p":40000,"tj":45000},{"s":"G043","t":"S","q":7,"p":40000,"tj":45000},{"s":"G044","t":"M","q":3,"p":40000,"tj":45000},{"s":"G045","t":"L","q":12,"p":40000,"tj":45000},{"s":"G046","t":"XL","q":11,"p":40000,"tj":45000}],"f":"rugby-pantalon-juego.jpg"},{"n":"Short blanco","f":"rugby-short-blanco.jpg","sp":"rugby","c":"Shorts","i":"short","v":[{"s":"G068","t":"6","q":1,"p":40000,"tj":45000},{"s":"G069","t":"8","q":4,"p":40000,"tj":45000},{"s":"G070","t":"10","q":2,"p":40000,"tj":45000},{"s":"G071","t":"12","q":1,"p":40000,"tj":45000},{"s":"G072","t":"14","q":1,"p":40000,"tj":45000}]},{"n":"Medias de juego azules","f":"rugby-medias-azules.jpg","sp":"rugby","c":"Medias","i":"media","v":[{"s":"G080","t":"T3","q":15,"p":12000,"tj":15000},{"s":"G081","t":"T4","q":6,"p":12000,"tj":15000}]},{"n":"Medias de juego varios colores","sp":"rugby","c":"Medias","i":"media","v":[{"s":"G015","t":"Único","q":4,"p":12000,"tj":15000}]},{"n":"Buzo canguro logo bordado","sp":"rugby","c":"Abrigo","i":"buzo","v":[{"s":"G055","t":"S","q":1,"p":40000,"tj":50000},{"s":"G058","t":"XL","q":3,"p":40000,"tj":50000},{"s":"G059","t":"XXL","q":2,"p":40000,"tj":50000},{"s":"G060","t":"3XL","q":4,"p":40000,"tj":50000}]},{"n":"Buzo azul con capucha","sp":"rugby","c":"Abrigo","i":"buzo","v":[{"s":"G061","t":"XS","q":1,"p":40000,"tj":50000},{"s":"G062","t":"S","q":1,"p":40000,"tj":50000},{"s":"G066","t":"XXL","q":1,"p":40000,"tj":50000},{"s":"G067","t":"3XL","q":1,"p":40000,"tj":50000}],"f":"rugby-buzo-capucha.jpg"},{"n":"Campera azul","sp":"rugby","c":"Abrigo","i":"campera","v":[{"s":"G073","t":"XS","q":2,"p":110000,"tj":120000},{"s":"G074","t":"S","q":1,"p":110000,"tj":120000},{"s":"G075","t":"M","q":1,"p":110000,"tj":120000}],"f":"rugby-campera-azul.jpg","f2":"rugby-campera-azul-espalda.jpg"},{"n":"Polo azul oscuro","sp":"rugby","c":"Polos","i":"polo","v":[{"s":"G089","t":"3XL","q":1,"p":55000,"tj":60000}],"f":"rugby-polo-azul.jpg"},{"n":"Polo hinchada mitad celeste/blanca","sp":"rugby","c":"Polos","i":"polo2","v":[{"s":"G090","t":"4","q":3,"p":20000,"tj":20000},{"s":"G091","t":"6","q":5,"p":20000,"tj":20000},{"s":"G097","t":"XXL","q":3,"p":20000,"tj":20000},{"s":"G098","t":"3XL","q":5,"p":20000,"tj":20000}]},{"n":"Jogging","sp":"rugby","c":"Entrenamiento","i":"camiseta","v":[{"s":"G099","t":"6","q":6,"p":12000,"tj":10000}],"f":"rugby-jogging.jpg"},{"n":"Calza deportiva","sp":"rugby","c":"Entrenamiento","i":"calza","v":[{"s":"G100","t":"XS","q":1,"p":30000,"tj":38000},{"s":"G101","t":"S","q":1,"p":30000,"tj":38000},{"s":"G103","t":"L","q":1,"p":30000,"tj":38000},{"s":"G104","t":"XL","q":1,"p":30000,"tj":38000}]},{"n":"Protector bucal Anatomic","f":"rugby-protector-bucal.jpg","sp":"rugby","c":"Protección","i":"bucal","v":[{"s":"G051","t":"Junior","q":47,"p":6000,"tj":10000},{"s":"G052","t":"Senior","q":1,"p":6000,"tj":10000}]},{"n":"Pelota Gilbert réplica N°5","f":"rugby-pelota-gilbert.jpg","sp":"rugby","c":"Accesorios","i":"pelota","v":[{"s":"G001","t":"Único","q":1,"p":70000,"tj":80000}]},{"n":"Tee Gilbert Telescopic","f":"rugby-tee-gilbert.jpg","sp":"rugby","c":"Accesorios","i":"tee","v":[{"s":"G011","t":"Único","q":1,"p":35000,"tj":38000}]},{"n":"Camiseta titular nena","sp":"hockey","c":"Camisetas","i":"camiseta","v":[{"s":"C001","t":"8","q":4,"p":19500,"tj":21500,"w":35000},{"s":"C002","t":"10","q":16,"p":19500,"tj":21500,"w":35000},{"s":"C003","t":"12","q":5,"p":19500,"tj":21500,"w":35000}],"f":"titular.jpg","liq":1},{"n":"Camiseta titular adulto","sp":"hockey","c":"Camisetas","i":"camiseta","v":[{"s":"C004","t":"XS","q":3,"p":21000,"tj":23000,"w":38000},{"s":"C006","t":"M","q":11,"p":21000,"tj":23000,"w":38000},{"s":"C007","t":"L","q":9,"p":21000,"tj":23000,"w":38000}],"f":"titular.jpg","liq":1},{"n":"Camiseta suplente","sp":"hockey","c":"Camisetas","i":"camiseta","v":[{"s":"C022","t":"L","q":7,"p":21000,"tj":23000,"w":38000},{"s":"C024","t":"XXL","q":5,"p":21000,"tj":23000,"w":38000}],"f":"suplente.jpg","liq":1},{"n":"Camiseta arquera","sp":"hockey","c":"Camisetas","i":"camiseta","v":[{"s":"C035","t":"XL","q":3,"p":23000,"tj":25000,"w":40000}],"f":"arquera.jpg","liq":1},{"n":"Pollera de juego nena","sp":"hockey","c":"Polleras","i":"camiseta","v":[{"s":"C010","t":"8","q":2,"p":23000,"tj":24500,"w":34000},{"s":"C011","t":"10","q":17,"p":23000,"tj":24500,"w":34000},{"s":"C012","t":"12","q":6,"p":23000,"tj":24500,"w":34000}],"f":"pollera.jpg","liq":1},{"n":"Pollera de juego adulto","sp":"hockey","c":"Polleras","i":"camiseta","v":[{"s":"C014","t":"S","q":2,"p":24000,"tj":26000,"w":37000},{"s":"C015","t":"M","q":5,"p":24000,"tj":26000,"w":37000},{"s":"C016","t":"L","q":3,"p":24000,"tj":26000,"w":37000},{"s":"C017","t":"XL","q":3,"p":24000,"tj":26000,"w":37000}],"f":"pollera.jpg","liq":1},{"n":"Medias titulares celestes","sp":"hockey","c":"Medias","i":"media","v":[{"s":"C025","t":"T2","q":12,"p":8500,"tj":9500,"w":13000}],"f":"medias-titulares.jpg","liq":1},{"n":"Medias suplentes blancas","sp":"hockey","c":"Medias","i":"media","v":[{"s":"C029","t":"T3","q":21,"p":8500,"tj":9500,"w":13000}],"f":"medias-suplentes.jpg","liq":1},{"n":"Musculosa de entrenamiento","sp":"hockey","c":"Entrenamiento","i":"camiseta","v":[{"s":"C058","t":"XS","q":1,"p":19000,"tj":21000,"w":32000},{"s":"C060","t":"M","q":4,"p":19000,"tj":21000,"w":32000},{"s":"C061","t":"L","q":12,"p":19000,"tj":21000,"w":32000},{"s":"C062","t":"XL","q":4,"p":19000,"tj":21000,"w":32000}],"f":"musculosa.jpg","liq":1},{"n":"Camperón","sp":"hockey","c":"Abrigo","i":"camiseta","v":[{"s":"C055","t":"XL","q":1,"p":90000,"tj":100000,"w":140000},{"s":"C056","t":"XXL","q":1,"p":90000,"tj":100000,"w":140000}],"f":"camperon.jpg","liq":1},{"n":"Palero chico","sp":"hockey","c":"Paleros","i":"camiseta","v":[{"s":"C037","t":"Único","q":2,"p":55800,"tj":62000,"w":90000}],"f":"palero-chico.jpg","liq":1},{"n":"Palero grande","sp":"hockey","c":"Paleros","i":"camiseta","v":[{"s":"C038","t":"Único","q":1,"p":90000,"tj":100000,"w":160000}],"f":"palero-grande.jpg","liq":1},{"n":"Poncho azul adulto","sp":"club","c":"Accesorios","i":"poncho","v":[{"s":"CUS002","t":"Único","q":2,"p":45000,"tj":50000}]},{"n":"Correa","sp":"club","c":"Accesorios","i":"correa","v":[{"s":"CUS003","t":"Beige","q":9,"p":10000,"tj":10000},{"s":"CUS004","t":"Celeste","q":7,"p":10000,"tj":10000}]},{"n":"Llavero Banco","sp":"club","c":"Accesorios","i":"llavero","v":[{"s":"CUS005","t":"Único","q":14,"p":3000,"tj":4000}]},{"n":"Botella","sp":"club","c":"Accesorios","i":"botella","v":[{"s":"CUS006","t":"Único","q":5,"p":25000,"tj":28000}]},{"n":"Cuello azul","sp":"club","c":"Accesorios","i":"cuello","v":[{"s":"CUS007","t":"Único","q":14,"p":8000,"tj":10000}]},{"n":"Bolsa ropa sucia azul","sp":"club","c":"Accesorios","i":"bolso","v":[{"s":"CUS015","t":"Único","q":1,"p":13000,"tj":15000}]},{"n":"Botinero Banco","sp":"club","c":"Accesorios","i":"bolso","v":[{"s":"CUS016","t":"Blanco","q":3,"p":20000,"tj":22000},{"s":"CUS017","t":"Negro","q":1,"p":20000,"tj":22000}]},{"n":"Gorra vintage bordó","sp":"club","c":"Gorras","i":"gorra","v":[{"s":"CUS019","t":"Único","q":1,"p":19000,"tj":22000}]},{"n":"Gorra tracker gabardina verde","sp":"club","c":"Gorras","i":"gorra","v":[{"s":"CUS020","t":"Único","q":1,"p":15000,"tj":17500}]},{"n":"Gorra tracker","sp":"club","c":"Gorras","i":"gorra","v":[{"s":"CUS021","t":"Camuflada","q":6,"p":10000,"tj":11000},{"s":"CUS022","t":"Azul francia","q":5,"p":10000,"tj":11000},{"s":"CUS023","t":"Azul oscuro","q":5,"p":10000,"tj":11000},{"s":"CUS024","t":"Negra","q":3,"p":10000,"tj":11000},{"s":"CUS025","t":"Bordó","q":1,"p":10000,"tj":11000},{"s":"CUS026","t":"Rosa","q":2,"p":10000,"tj":11000},{"s":"CUS027","t":"Beige","q":5,"p":10000,"tj":11000}]},{"n":"Gorra tracker niño","sp":"club","c":"Gorras","i":"gorra","v":[{"s":"CUS028","t":"Azul","q":1,"p":10000,"tj":11000},{"s":"CUS029","t":"Rosa","q":3,"p":10000,"tj":11000}]},{"n":"Piluso gabardina","sp":"club","c":"Gorras","i":"piluso","v":[{"s":"CUS030","t":"Beige","q":6,"p":10000,"tj":12000},{"s":"CUS031","t":"Marrón","q":4,"p":10000,"tj":12000}]},{"n":"Piluso vintage","sp":"club","c":"Gorras","i":"piluso","v":[{"s":"CUS033","t":"Negro","q":1,"p":19000,"tj":22000},{"s":"CUS034","t":"Beige","q":2,"p":19000,"tj":22000}]},{"n":"Gorro australiano","sp":"club","c":"Gorras","i":"piluso","v":[{"s":"CUS035","t":"Blanco","q":1,"p":19000,"tj":22000},{"s":"CUS036","t":"Negro","q":1,"p":19000,"tj":22000}]},{"n":"Tote reversible","sp":"club","c":"Accesorios","i":"tote","v":[{"s":"CUS037","t":"Único","q":2,"p":36000,"tj":41500}]},{"n":"Termo mate con bolsa","sp":"club","c":"Accesorios","i":"termo","v":[{"s":"CUS038","t":"Único","q":1,"p":40000,"tj":45000}]},{"n":"Termo mate blanco","sp":"club","c":"Accesorios","i":"termo","v":[{"s":"CUS039","t":"Único","q":1,"p":36000,"tj":40000}]},{"n":"Taza enlozada","sp":"club","c":"Accesorios","i":"termo","v":[{"s":"CUS040","t":"Único","q":4,"p":14000,"tj":16500}]}];
 const $=s=>document.querySelector(s);
 const fmt=n=>"$"+n.toLocaleString("es-AR");
@@ -302,7 +307,7 @@ function card(p){
   <div class="pic">${svg(p)}${pct>0?`<span class="off">${pct}% OFF</span>`:""}${p.v.reduce((a,x)=>a+x.q,0)<=3?`<span class="sp">ÚLTIMAS UNIDADES</span>`:""}</div>
   <div class="body"><h3>${esc(p.n)}</h3>
   <div class="pr"><b class="price">${!v&&lo!==hi?"desde ":""}${fmt(price)}</b>${was>price?`<s class="price">${fmt(was)}</s>`:""}</div>
-  <div class="tj">Efectivo al retirar · Transferencia: <span class="price">${fmt(v?v.tj:Math.min(...p.v.map(x=>x.tj)))}</span></div>
+  <div class="tj">Efectivo · Tarjeta: <span class="price">${fmt(v?v.tj:Math.min(...p.v.map(x=>x.tj)))}</span></div>
   ${p.v.length>1?`<div class="sizes" role="group" aria-label="Talle o variante">${p.v.map(x=>`<button class="sz" data-t="${esc(x.t)}" aria-pressed="${x.t===p._sel}">${esc(x.t)}</button>`).join("")}</div>`:""}
   <div class="left ${v&&avail<=3?"low":""}">${left}</div>
   <div class="row"><div class="qty"><button data-a="-" aria-label="Menos">−</button><span>${p._q}</span><button data-a="+" aria-label="Más">+</button></div>
@@ -318,18 +323,19 @@ function render(){
   $("#shown").textContent=`${list.length} productos · ${u} unidades`+(LIVE_AT?` · stock al ${LIVE_AT}`:"");
 }
 const pg=()=>document.querySelector('input[name="pg"]:checked').value;
-const unit=v=>pg()==="Transferencia"?v.tj:v.p;
+const unit=v=>pg()==="Tarjeta"?v.tj:v.p;
 let sending=false;
 function renderCart(){
   const n=cart.reduce((a,c)=>a+c.q,0), tot=cart.reduce((a,c)=>a+c.q*unit(bySku[c.s].v),0);
-  $("#count").textContent=n;$("#total").textContent=fmt(tot);$("#totLbl").textContent=pg()==="Transferencia"?"Total transferencia":"Total efectivo";
+  $("#count").textContent=n;$("#total").textContent=fmt(tot);$("#totLbl").textContent=pg()==="Tarjeta"?"Total con tarjeta":"Total en efectivo";
   $("#items").innerHTML=cart.length?cart.map(c=>{const {p,v}=bySku[c.s];return `<div class="it" data-s="${esc(c.s)}"><span class="n">${esc(p.n)}</span><span class="price">${fmt(unit(v)*c.q)}</span><span class="d">${p.v.length>1?esc(v.t)+" · ":""}${fmt(unit(v))} c/u</span><span></span><div class="ctl"><div class="qty"><button data-c="-" aria-label="Menos">−</button><span>${c.q}</span><button data-c="+" aria-label="Más">+</button></div><button class="rm" data-c="x">Quitar</button></div></div>`}).join(""):`<p class="empty">Todavía no agregaste nada.</p>`;
   const nm=$("#nm").value.trim(), tel=$("#tel").value.replace(/\D/g,""), em=$("#em").value.trim(), ok=cart.length&&nm.length>2&&tel.length>=8&&(!CHECKOUT_ON||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em));
   const lines=cart.map(c=>{const {p,v}=bySku[c.s];return `• ${c.q} x ${p.n}${p.v.length>1?` (${v.t})`:""}: ${fmt(unit(v)*c.q)}`});
-  const msg=`Hola! Quiero hacer este pedido en Banco Shop:\n\n${lines.join("\n")}\n\nTotal: ${fmt(tot)} (${pg().toLowerCase()})\nNombre: ${nm}\nRetiro: ${$("#ret").value}`;
+  const msg=`Hola! Quiero hacer este pedido en Banco Shop:\n\n${lines.join("\n")}\n\nTotal: ${fmt(tot)} (${pg().toLowerCase()})\nNombre: ${nm}\nRetiro: ${$("#ret").selectedOptions[0]?.textContent||""}`;
   const a=$("#wa");a.href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;a.setAttribute("aria-disabled",ok?"false":"true");
-  $("#buy").disabled=!ok||sending;
-  if(!sending)$("#hint").textContent=!cart.length?"Agregá productos para armar el pedido.":!ok?(CHECKOUT_ON?"Completá nombre, celular y mail para confirmar.":"Completá tu nombre y celular para enviar el pedido."):pg()==="Efectivo"?"Te reservamos el pedido 3 días y lo pagás al retirar.":"Al confirmar te mostramos los datos para transferir.";
+  const hayRet=!!$("#ret").value;
+  $("#buy").disabled=!ok||sending||!hayRet;
+  if(!sending)$("#hint").textContent=!cart.length?"Agregá productos para armar el pedido.":!ok?(CHECKOUT_ON?"Completá nombre, celular y mail para confirmar.":"Completá tu nombre y celular para enviar el pedido."):!hayRet?"Por ahora no hay fechas de retiro disponibles. Escribinos por WhatsApp.":"Te reservamos el pedido hasta la fecha de retiro. Pagás al retirar.";
   save();
 }
 function hint(t,err){const h=$("#hint");h.textContent=t;h.classList.toggle("err",!!err)}
@@ -349,17 +355,13 @@ async function comprar(){
       renderCart();render();hint("Ya no hay stock suficiente de: "+nombres.join(", ")+". Ajustamos tu pedido, revisalo y confirmá de nuevo.",true)}
     else{renderCart();hint(r.error||"No pudimos enviar el pedido.",true)}
     return}
-  const lugar=r.retiro==="Administración"?"Administración del club (todos los días 9 a 21)":"el shop del club (mar y jue 18 a 21, sáb 10 a 17)";
   const waTxt=encodeURIComponent(`Hola! Hice el pedido ${r.pedidoId} en la web.`);
-  const mailComp=`mailto:${MAIL_SHOP}?subject=${encodeURIComponent("Comprobante pedido "+r.pedidoId)}&body=${encodeURIComponent("Adjunto el comprobante de la transferencia del pedido "+r.pedidoId+".")}`;
-  const esTr=r.pago==="Transferencia";
   $("#done").innerHTML=`<h3>¡Pedido confirmado!</h3><div>Número de pedido</div><div class="big">${esc(r.pedidoId)}</div>
-   <div>Total ${esTr?"a transferir":"a pagar en efectivo al retirar"}: <b class="price">${fmt(r.total)}</b></div>
-   ${esTr?(r.datosTransferencia?`<div>Transferí a:</div><div class="box">${esc(r.datosTransferencia)}</div>`:`<div>Te escribimos por WhatsApp con los datos para transferir.</div>`)
-     +`<div>Cuando transfieras, <b>respondé el mail de confirmación con el comprobante adjunto</b>. Preparamos el pedido cuando verificamos que se acreditó.</div>`
-     :`<div>Te lo reservamos hasta el ${esc(r.vence)}.</div>`}
-   <div>Retirás en ${lugar} con tu DNI. Te avisamos por WhatsApp cuando esté listo.</div><div class="hint">Te mandamos la confirmación por mail. Si no la ves, revisá spam.</div>
-   ${esTr?`<a class="wa" href="${mailComp}">Enviar comprobante por mail</a>`:`<a class="wa" href="https://wa.me/${WHATSAPP}?text=${waTxt}" target="_blank" rel="noopener">Escribinos por WhatsApp</a>`}`;
+   <div>Total a pagar al retirar (${r.pago==="Tarjeta"?"con tarjeta":"en efectivo"}): <b class="price">${fmt(r.total)}</b></div>
+   <div>Retiro: <b>${esc(r.retiro)}</b>. Llevá tu DNI.</div>
+   <div><b>El pago se hace al momento de retirar.</b> Te lo reservamos hasta esa fecha.</div>
+   <div>Te avisamos por mail cuando esté listo para retirar.</div><div class="hint">Te mandamos la confirmación por mail. Si no la ves, revisá spam.</div>
+   <a class="wa" href="https://wa.me/${WHATSAPP}?text=${waTxt}" target="_blank" rel="noopener">Escribinos por WhatsApp</a>`;
   $("#form").hidden=true;$("#done").hidden=false;$("#items").hidden=true;
   cart=[];CLIENT_ID=nuevoId();save();renderCart();cargarStock();
 }
@@ -387,11 +389,15 @@ $("#nm").addEventListener("input",renderCart);$("#tel").addEventListener("input"
 document.querySelectorAll('input[name="pg"]').forEach(x=>x.addEventListener("change",renderCart));
 $("#buy").addEventListener("click",comprar);
 try{$("#nm").value=store?.getItem("bshop-nm")||"";$("#tel").value=store?.getItem("bshop-tel")||"";$("#em").value=store?.getItem("bshop-em")||""}catch(e){}
+function llenarRetiros(lista){const prev=$("#ret").value;
+  $("#ret").innerHTML=lista.map(x=>`<option value="${esc(x.id)}"${x.id===prev?" selected":""}>${esc(x.label)}</option>`).join("")||`<option value="">Sin fechas disponibles</option>`}
+llenarRetiros(RETIROS_DEF.filter(x=>new Date(x.desde)>new Date()));
 render();renderCart();
 function applyLive(r){
   if(!r||!r.ok||!Array.isArray(r.productos))return;
   const cat={};r.productos.forEach(x=>cat[x.cod]=x);
   LIVE_AT=String(r.actualizado||"").slice(11,16);
+  if(Array.isArray(r.retiros))llenarRetiros(r.retiros);
   // La planilla manda: lo que tiene stock y precio en la planilla y no está en DATA se agrega solo.
   r.productos.forEach(x=>{
     if(bySku[x.cod]||!(x.stock>0)||!(x.precioEfectivo>0))return;
