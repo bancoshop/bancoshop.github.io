@@ -312,7 +312,7 @@ let LIVE_AT="";
 function render(){
   const t=q.trim().toLowerCase();
   const list=DATA.filter(p=>p.v.length&&(flt==="todo"||p.sp===flt)&&(!cat||p.c===cat)&&(!t||(p.n+" "+p.v.map(v=>v.t).join(" ")).toLowerCase().includes(t)));
-  list.sort((a,b)=>(a.f?0:1)-(b.f?0:1)); // primero los que tienen foto
+  const rk=p=>(p.liq?0:2)+(p.f?0:1);list.sort((a,b)=>rk(a)-rk(b)); // primero liquidación, después los que tienen foto
   $("#grid").innerHTML=list.length?list.map(card).join(""):`<p class="empty">No encontramos productos con ese filtro.</p>`;
   const u=list.reduce((a,p)=>a+p.v.reduce((b,v)=>b+v.q,0),0);
   $("#shown").textContent=`${list.length} productos · ${u} unidades`+(LIVE_AT?` · stock al ${LIVE_AT}`:"");
